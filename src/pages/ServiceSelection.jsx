@@ -750,7 +750,7 @@ const ServiceSelection = () => {
             <div>
               <h3 className="font-bold text-lg mb-4">Support</h3>
               <ul className="space-y-4 text-primary-foreground/80">
-                <li><button onClick={() => navigate('/privacy-policy')} className="hover:text-white transition-colors text-left flex items-center min-h-[44px]">Privacy Policy</button></li>
+                <li><button onClick={() => navigate('/website-privacy')} className="hover:text-white transition-colors text-left flex items-center min-h-[44px]">Privacy Policy</button></li>
                 <li><button onClick={() => navigate('/terms-of-service')} className="hover:text-white transition-colors text-left flex items-center min-h-[44px]">Terms of Service</button></li>
               </ul>
             </div>

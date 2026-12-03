@@ -12,6 +12,7 @@ import VisaApplication from "./pages/VisaApplication";
 import Communities from "./pages/Communities";
 import NotFound from "./pages/NotFound";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
+import WebsitePrivacyPolicy from "./pages/WebsitePrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
 import EmployerLoginRegister from "@/components/EmployerLoginRegister";
 import ResetPassword from "./pages/ResetPassword";
@@ -75,6 +76,7 @@ const App = () => (
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/visa-application" element={<VisaApplication />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/website-privacy" element={<WebsitePrivacyPolicy />} />
           <Route path="/terms-of-service" element={<TermsOfService />} />
           <Route path="/colleges" element={<CollegesListPage />} />
           <Route path="*" element={<NotFound />} />
