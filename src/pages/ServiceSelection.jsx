@@ -458,7 +458,7 @@ export default function ServiceSelection() {
             <Link to="/communities">Communities</Link>
           </div>
           <div>
-            <h3>Support</h3>
+            <h3>Stay connected</h3>
             <a
               href="https://www.instagram.com/slotpilot99/"
               target="_blank"
@@ -467,9 +467,7 @@ export default function ServiceSelection() {
               Instagram <ArrowUpRight size={14} />
             </a>
             <a href="mailto:info@slotpilot.in">Contact the team</a>
-            <a href="/privacy-policy">Extension Privacy Policy</a>
-            <Link to="/website-privacy">Website Privacy Policy</Link>
-            <Link to="/terms-of-service">Terms of Service</Link>
+            <a href="/privacy-policy">Extension privacy policy</a>
           </div>
         </div>
         <div className="sp-footer-bottom">
