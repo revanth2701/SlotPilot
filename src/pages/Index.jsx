@@ -758,7 +758,8 @@ const Index = () => {
             <div>
               <h3 className="font-bold text-lg mb-4">Support</h3>
               <ul className="space-y-2 text-gray-400">
-                <li><a href="/website-privacy" className="hover:text-white transition-colors">Privacy Policy</a></li>
+                <li><a href="/website-privacy" className="hover:text-white transition-colors">Website Privacy Policy</a></li>
+                <li><a href="/privacy-policy" className="hover:text-white transition-colors">Extension Privacy Policy</a></li>
                 <li><a href="/terms-of-service" className="hover:text-white transition-colors">Terms of Service</a></li>
                 <li><button onClick={scrollToCta} className="hover:text-white transition-colors text-left">Contact Us</button></li>
               </ul>
