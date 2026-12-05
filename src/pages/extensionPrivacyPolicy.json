@@ -1,6 +1,6 @@
 [
   "SlotPilot Extension Privacy Policy",
-  "Last updated: December 3, 2026\nApplies to: SlotPilot Chrome extension version 3.0.1\nPublisher: SlotPilot\nContact: info@slotpilot.in",
+  "Last updated: December 5, 2026\nApplies to: SlotPilot Chrome extension versions 3.0.1 and 3.0.3\nPublisher: SlotPilot\nContact: info@slotpilot.in",
   "1. Scope",
   "This policy explains how the SlotPilot Chrome extension handles information when you use its appointment-monitoring, booking-assistance, and notification features. It covers the extension, not separate services, forms, payments, or analytics on the SlotPilot website.",
   "SlotPilot does not require an activation code, license verification, or a separate SlotPilot account. You must sign in directly to the supported visa scheduling website to use features that require an authenticated session.",
@@ -12,6 +12,7 @@
   "3. How information is used",
   "The extension uses information to check appointment availability, apply your preferences, display slot history, manage monitoring, and notify you about availability, booking results, uncertain submissions, expired sessions, CAPTCHA prompts, or access limits.",
   "Automatic booking is off by default. If you enable it and start monitoring, the extension may select and submit appointment details through the scheduling website. Review the official website to confirm the outcome. CAPTCHA completion remains manual.",
+  "Ready mode is off by default. If you enable it, the extension may select an available date and time before monitoring starts, but you must submit manually. Manual Recheck while monitoring is stopped may also select a date and time without submitting. Stop cancels ready-mode activity for the current page; re-enabling ready mode or reloading the page can reactivate it. Recovery state includes the last monitored location and rate-limit cooldown counters.",
   "The extension does not sell user data or use it for advertising, unrelated profiling, creditworthiness, or lending decisions.",
   "4. Where information is stored",
   "Preferences, slot history, optional Telegram credentials, and operational state are stored locally in your Chrome profile. SlotPilot does not use Chrome sync storage for these values or send them to a SlotPilot-operated collection server.",
