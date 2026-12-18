@@ -174,7 +174,7 @@ function ListField({ field, scope, setValue, answers, path, errors }) {
 export default function Ds160Form() {
   const navigate = useNavigate();
   const [phase, setPhase] = useState("loading"); // loading → form → done
-  const [app, setApp] = useState(null); // { applicationId, key } once the first answer is saved
+  const [app, setApp] = useState(null); // { sNo, key } once the first answer is saved
   const [answers, setAnswers] = useState({});
   const [step, setStep] = useState(0); // index into visible sections; === length → Review
   const [reached, setReached] = useState(0);
@@ -203,14 +203,14 @@ export default function Ds160Form() {
     let cancelled = false;
     (async () => {
       const q = new URLSearchParams(window.location.search);
-      const fromLink = q.get("app") && q.get("key");
-      const src = fromLink ? { applicationId: q.get("app"), key: q.get("key") } : remembered();
+      const fromLink = q.get("ref") && q.get("key");
+      const src = fromLink ? { sNo: q.get("ref"), key: q.get("key") } : remembered();
       if (fromLink) window.history.replaceState(null, "", window.location.pathname);
-      if (src && src.applicationId && src.key) {
+      if (src && src.sNo && src.key) {
         try {
           const rec = await retrieveApplication(src);
           if (cancelled) return;
-          const a = { applicationId: rec.application_id, key: src.key };
+          const a = { sNo: rec.s_no, key: src.key };
           appRef.current = a; setApp(a); remember(a);
           const ans = rec.answers || {};
           answersRef.current = ans; setAnswers(ans);
@@ -240,8 +240,8 @@ export default function Ds160Form() {
       try {
         if (!appRef.current) {
           const key = newKey();
-          const applicationId = await startApplication({ location: ans.INTERVIEW_LOCATION, key });
-          appRef.current = { applicationId, key };
+          const sNo = await startApplication({ location: ans.INTERVIEW_LOCATION, key });
+          appRef.current = { sNo, key };
           setApp(appRef.current); remember(appRef.current);
         }
         const vis = visibleSections(ans);
@@ -363,7 +363,7 @@ export default function Ds160Form() {
             <div className="ds-done-check" aria-hidden>✓</div>
             <h1>All done{answers.APP_GIVEN_NAME ? ", " + titleCase(answers.APP_GIVEN_NAME) : ""}!</h1>
             <p>Your answers are saved. Your SlotPilot advisor will use them to prepare your official DS-160 on the U.S. Department of State website.</p>
-            <div className="ds-done-id">Your reference<strong>{app?.applicationId}</strong></div>
+            <div className="ds-done-id">Your reference number<strong>{app?.sNo}</strong></div>
             <div className="ds-done-actions">
               <button type="button" className="ds-btn ghost" onClick={() => { setPhase("form"); setStep(sections.length); }}>Review answers</button>
               <button type="button" className="ds-btn ghost" onClick={() => window.print()}>Print / Save PDF</button>
@@ -517,7 +517,7 @@ export default function Ds160Form() {
             <h2 id="ds-modal-t">Your progress is saved</h2>
             <p>This browser will reopen your application automatically. To continue on another device, keep this private link. Anyone with it can see your answers, so don't share it.</p>
             <div className="ds-linkbox">
-              <input readOnly value={resumeLink(app.applicationId, app.key)} onFocus={(e) => e.target.select()} aria-label="Your private link" />
+              <input readOnly value={resumeLink(app.sNo, app.key)} onFocus={(e) => e.target.select()} aria-label="Your private link" />
               <button type="button" className="ds-btn primary" onClick={copyLink}>{copied ? "Copied ✓" : "Copy link"}</button>
             </div>
             <button type="button" className="ds-btn ghost" onClick={() => setLinkOpen(false)}>Keep going</button>
@@ -544,7 +544,7 @@ function TopBar({ onHome, pct, app, saveState, onRetry, onLater }) {
         </button>
         <div className="ds-top-right">
           {chip}
-          {app && <span className="ds-ref" title="Your reference number">{app.applicationId}</span>}
+          {app && <span className="ds-ref" title="Your reference number">Ref. {app.sNo}</span>}
           {onLater && <button type="button" className="ds-btn ghost small ds-top-later" onClick={onLater}>Continue later</button>}
         </div>
       </div>
