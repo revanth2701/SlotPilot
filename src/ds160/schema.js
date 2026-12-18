@@ -18,29 +18,10 @@ import {
 
 export const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
+// Where the applicant will apply (the DS-160 asks this before the form starts).
 export const LOCATIONS = [
   "INDIA, CHENNAI", "INDIA, HYDERABAD", "INDIA, KOLKATA", "INDIA, MUMBAI", "INDIA, NEW DELHI",
   "OTHER (I WILL TELL MY AGENT)",
-];
-
-export const SECURITY_QUESTIONS = [
-  "WHAT IS THE GIVEN NAME OF YOUR MOTHER'S MOTHER?",
-  "WHAT IS THE GIVEN NAME OF YOUR FATHER'S FATHER?",
-  "WHAT IS YOUR MOTHER'S MAIDEN NAME?",
-  "WHAT WAS YOUR CHILDHOOD NICKNAME?",
-  "IN WHAT CITY DID YOU MEET YOUR SPOUSE/SIGNIFICANT OTHER?",
-  "WHAT IS THE NAME OF YOUR FAVORITE CHILDHOOD FRIEND?",
-  "WHAT STREET DID YOU LIVE ON IN THIRD GRADE?",
-  "WHAT IS YOUR OLDEST SIBLING'S BIRTHDAY MONTH AND YEAR?",
-  "WHAT IS THE MIDDLE NAME OF YOUR YOUNGEST CHILD?",
-  "WHAT IS YOUR OLDEST SIBLING'S MIDDLE NAME?",
-  "WHAT SCHOOL DID YOU ATTEND FOR SIXTH GRADE?",
-  "WHAT WAS THE NAME OF YOUR FIRST STUFFED ANIMAL?",
-  "IN WHAT CITY OR TOWN DID YOUR MOTHER AND FATHER MEET?",
-  "WHAT WAS THE LAST NAME OF YOUR THIRD GRADE TEACHER?",
-  "IN WHAT CITY OR TOWN WAS YOUR FIRST JOB?",
-  "WHAT IS THE NAME OF THE PLACE YOUR WEDDING RECEPTION WAS HELD?",
-  "WHAT IS THE NAME OF A COLLEGE YOU APPLIED TO BUT DIDN'T ATTEND?",
 ];
 
 // Purpose of trip → "Specify" options, as on the DS-160.
@@ -108,7 +89,7 @@ export const SECTIONS = [
       text("APP_GIVEN_NAME", "Given Names", { help: "If your passport doesn't include a given name, enter FNU.", name: true }),
       text("APP_FULL_NAME_NATIVE", "Full Name in Native Alphabet", { na: "Does Not Apply/Technology Not Available", upper: false }),
       yesno("OtherNames", "Have you ever used other names (i.e., maiden, religious, professional, alias, etc.)?"),
-      list("DListAlias", "Other names", [text("SURNAME", "Other Surnames Used", { name: true }), text("GIVEN_NAME", "Other Given Names Used", { name: true })], { showIf: yes("OtherNames") }),
+      list("DListAlias", "Other name", [text("SURNAME", "Other Surnames Used", { name: true }), text("GIVEN_NAME", "Other Given Names Used", { name: true })], { showIf: yes("OtherNames") }),
       yesno("TelecodeQuestion", "Do you have a telecode that represents your name?"),
       text("APP_TelecodeSURNAME", "Telecode Surnames", { showIf: yes("TelecodeQuestion"), pattern: "digits" }),
       text("APP_TelecodeGIVEN_NAME", "Telecode Given Names", { showIf: yes("TelecodeQuestion"), pattern: "digits" }),
@@ -142,6 +123,7 @@ export const SECTIONS = [
   {
     id: "travel", nav: "Travel", title: "Travel Information",
     fields: [
+      sel("INTERVIEW_LOCATION", "Where will you apply for your visa (U.S. Embassy or Consulate)?", LOCATIONS),
       head("Purpose of Trip to the U.S."),
       sel("PurposeOfTrip", "Purpose of Trip to the U.S.", Object.keys(PURPOSES)),
       { type: "select", id: "PurposeOfTripSpecify", label: "Specify", req: true, options: (a) => PURPOSES[a.PurposeOfTrip] || [], showIf: (a) => !!a.PurposeOfTrip },

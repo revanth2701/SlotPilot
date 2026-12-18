@@ -1,11 +1,42 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MONTHS, LOCATIONS, SECURITY_QUESTIONS, visibleSections } from "@/ds160/schema";
-import { validateSection, validateAll, reviewRows, cleanAnswers, shown, optionsOf } from "@/ds160/logic";
-import { startApplication, saveApplication, retrieveApplication } from "@/ds160/api";
+import { MONTHS, visibleSections } from "@/ds160/schema";
+import { validateSection, validateAll, reviewRows, cleanAnswers, shown, optionsOf, isEmpty } from "@/ds160/logic";
+import {
+  newKey, startApplication, saveApplication, retrieveApplication, remembered, remember, forget, resumeLink,
+} from "@/ds160/api";
 import "@/ds160/ds160.css";
 
 const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0"));
+const cls = (...c) => c.filter(Boolean).join(" ");
+const titleCase = (s) => String(s || "").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+
+// Friendly heading, icon and intro for each page.
+const META = {
+  personal1: { icon: "👤", short: "About you", intro: "Let's start with your name and birth details, exactly as they appear in your passport." },
+  personal2: { icon: "🌍", short: "Nationality & IDs", intro: "Your nationality and any identification numbers you have." },
+  travel: { icon: "✈️", short: "Your trip", intro: "Where you'll apply, why you're travelling and where you'll stay." },
+  companions: { icon: "👥", short: "Travel companions", intro: "Is anyone travelling with you?" },
+  prevtravel: { icon: "🗽", short: "Past U.S. travel", intro: "Any earlier visits to the United States or U.S. visas." },
+  address: { icon: "🏠", short: "Address & contact", intro: "Where you live and how to reach you." },
+  passport: { icon: "🛂", short: "Passport", intro: "Keep your passport handy. Copy the details exactly." },
+  uscontact: { icon: "📇", short: "U.S. contact", intro: "A person or organisation you know in the United States." },
+  relatives: { icon: "👪", short: "Family", intro: "Your parents and any relatives in the United States." },
+  spouse: { icon: "💍", short: "Spouse", intro: "Details of your spouse, as in their passport." },
+  deceased: { icon: "🕊️", short: "Late spouse", intro: "Details of your late spouse." },
+  former: { icon: "📜", short: "Former spouse", intro: "Details of your former spouse and the marriage." },
+  work1: { icon: "💼", short: "Current work / study", intro: "What you do now." },
+  work2: { icon: "🎓", short: "Past work & education", intro: "Previous jobs and the schools or colleges you attended." },
+  work3: { icon: "🗣️", short: "Languages & more", intro: "Languages you speak, countries you've visited and a few other details." },
+  security1: { icon: "🛡️", short: "Security · Part 1", intro: "Standard questions every applicant answers. Most people answer No to all of them." },
+  security2: { icon: "🛡️", short: "Security · Part 2", intro: "Standard questions every applicant answers. Most people answer No to all of them." },
+  security3: { icon: "🛡️", short: "Security · Part 3", intro: "Standard questions every applicant answers. Most people answer No to all of them." },
+  security4: { icon: "🛡️", short: "Security · Part 4", intro: "Standard questions every applicant answers. Most people answer No to all of them." },
+  security5: { icon: "🛡️", short: "Security · Part 5", intro: "Last page of questions. Next you'll review everything." },
+};
+const meta = (s) => META[s?.id] || { icon: "📝", short: s?.title, intro: "" };
+
+const hasContent = (a) => Object.entries(a).some(([k, v]) => !k.endsWith("_NA") && !isEmpty(v) && !(Array.isArray(v) && !v.length));
 
 // ---------------------------------------------------------------------------
 // One question
@@ -13,7 +44,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0")
 function Field({ field, scope, setValue, answers, item, path, errors }) {
   if (field.type === "heading") {
     return (
-      <div className="ds-heading">
+      <div className="dsh">
         <h3>{field.text}</h3>
         {field.help && <p>{field.help}</p>}
       </div>
@@ -28,24 +59,26 @@ function Field({ field, scope, setValue, answers, item, path, errors }) {
   const na = field.na && !!scope[field.id + "_NA"];
   const v = scope[field.id];
   const err = errors.find((e) => e.path === path);
+  const done = na || !isEmpty(v);
   const set = (val) => setValue(field.id, val);
   const upper = (s) => (field.upper === false || field.type === "email" ? s : s.toUpperCase());
 
   let control;
   if (field.type === "yesno") {
     control = (
-      <div className="ds-radios" role="radiogroup" aria-labelledby={id + "-l"}>
+      <div className="dsq-yn" role="radiogroup" aria-labelledby={id + "-l"}>
         {["Yes", "No"].map((o) => (
-          <label key={o}>
-            <input type="radio" name={id} value={o} checked={v === o} onChange={() => set(o)} /> {o}
-          </label>
+          <button key={o} type="button" role="radio" aria-checked={v === o} data-value={o}
+            className={cls("dsq-pill", v === o && "on", o === "Yes" ? "yes" : "no")} onClick={() => set(o)}>
+            <span className="dsq-pill-dot" aria-hidden />{o}
+          </button>
         ))}
       </div>
     );
   } else if (field.type === "select") {
     control = (
-      <select id={id} value={v || ""} disabled={na} onChange={(e) => set(e.target.value)}>
-        <option value="">- SELECT ONE -</option>
+      <select id={id} className="dsq-input" value={v || ""} disabled={na} onChange={(e) => set(e.target.value)}>
+        <option value="">Select…</option>
         {optionsOf(field, answers).map((o) => <option key={o} value={o}>{o}</option>)}
       </select>
     );
@@ -53,26 +86,33 @@ function Field({ field, scope, setValue, answers, item, path, errors }) {
     const d = v || {};
     const part = (k, val) => set({ ...d, [k]: val });
     control = (
-      <div className="ds-date">
-        <select id={id} aria-label={field.label + " day"} value={d.d || ""} disabled={na} onChange={(e) => part("d", e.target.value)}>
-          <option value="">Day</option>{DAYS.map((x) => <option key={x}>{x}</option>)}
-        </select>
-        <select aria-label={field.label + " month"} value={d.m || ""} disabled={na} onChange={(e) => part("m", e.target.value)}>
-          <option value="">Month</option>{MONTHS.map((x) => <option key={x}>{x}</option>)}
-        </select>
-        <input aria-label={field.label + " year"} className="ds-year" inputMode="numeric" maxLength={4} placeholder="YYYY"
-          value={d.y || ""} disabled={na} onChange={(e) => part("y", e.target.value.replace(/\D/g, ""))} />
-        <span className="ds-fmt">(Format: DD-MMM-YYYY)</span>
+      <div className="dsq-date">
+        <label><span>Day</span>
+          <select id={id} className="dsq-input" aria-label={field.label + " day"} value={d.d || ""} disabled={na} onChange={(e) => part("d", e.target.value)}>
+            <option value="">DD</option>{DAYS.map((x) => <option key={x}>{x}</option>)}
+          </select>
+        </label>
+        <label><span>Month</span>
+          <select className="dsq-input" aria-label={field.label + " month"} value={d.m || ""} disabled={na} onChange={(e) => part("m", e.target.value)}>
+            <option value="">MMM</option>{MONTHS.map((x) => <option key={x}>{x}</option>)}
+          </select>
+        </label>
+        <label><span>Year</span>
+          <input className="dsq-input dsq-year" aria-label={field.label + " year"} inputMode="numeric" maxLength={4} placeholder="YYYY"
+            value={d.y || ""} disabled={na} onChange={(e) => part("y", e.target.value.replace(/\D/g, ""))} />
+        </label>
       </div>
     );
   } else if (field.type === "textarea") {
-    control = <textarea id={id} rows={3} maxLength={4000} value={v || ""} disabled={na} onChange={(e) => set(upper(e.target.value))} />;
+    control = <textarea id={id} className="dsq-input" rows={3} maxLength={4000} value={v || ""} disabled={na} placeholder="Type here…" onChange={(e) => set(upper(e.target.value))} />;
   } else {
     const listId = field.suggest ? id + "-opts" : undefined;
     control = (
       <>
-        <input id={id} type={field.type === "email" ? "email" : "text"} inputMode={field.type === "phone" || field.pattern === "digits" ? "numeric" : undefined}
-          className={field.short ? "ds-short" : undefined} list={listId} placeholder={field.placeholder} maxLength={field.type === "email" ? 50 : 100}
+        <input id={id} className={cls("dsq-input", field.short && "dsq-short")} type={field.type === "email" ? "email" : "text"}
+          inputMode={field.type === "phone" || field.pattern === "digits" ? "numeric" : undefined}
+          list={listId} placeholder={field.placeholder || (field.type === "email" ? "name@example.com" : field.type === "phone" ? "e.g. 9876543210" : "")}
+          maxLength={field.type === "email" ? 50 : 100} autoComplete="off"
           value={v || ""} disabled={na} onChange={(e) => set(upper(e.target.value))} />
         {listId && <datalist id={listId}>{field.suggest.map((o) => <option key={o} value={o} />)}</datalist>}
       </>
@@ -80,38 +120,44 @@ function Field({ field, scope, setValue, answers, item, path, errors }) {
   }
 
   return (
-    <div className={"ds-q" + (err ? " ds-q-err" : "")} data-path={path}>
-      <label className="ds-label" id={id + "-l"} htmlFor={field.type === "yesno" ? undefined : id}>
-        {field.label}{field.req && <span className="ds-req" aria-hidden> *</span>}
-      </label>
-      {field.help && <div className="ds-help">{field.help}</div>}
+    <div className={cls("dsq", err && "is-err", done && !err && "is-done")} data-path={path}>
+      <div className="dsq-head">
+        <label className="dsq-label" id={id + "-l"} htmlFor={field.type === "yesno" ? undefined : id}>
+          {field.label}
+          {!field.req && <span className="dsq-opt">Optional</span>}
+        </label>
+        <span className="dsq-tick" aria-hidden>✓</span>
+      </div>
+      {field.help && <div className="dsq-help">{field.help}</div>}
       {control}
       {field.na && (
-        <label className="ds-na">
+        <label className={cls("dsq-na", na && "on")}>
           <input type="checkbox" checked={na} onChange={(e) => {
             setValue(field.id + "_NA", e.target.checked);
             if (e.target.checked) set(undefined);
-          }} /> {field.na}
+          }} />
+          <span className="dsq-switch" aria-hidden />
+          {field.na}
         </label>
       )}
-      {err && <div className="ds-err-msg">{err.msg}</div>}
+      {err && <div className="dsq-err" role="alert">{err.msg}</div>}
     </div>
   );
 }
 
 function ListField({ field, scope, setValue, answers, path, errors }) {
   const items = Array.isArray(scope[field.id]) && scope[field.id].length ? scope[field.id] : [{}];
-  const err = errors.find((e) => e.path === path);
   const update = (next) => setValue(field.id, next);
   return (
-    <div className={"ds-list" + (err ? " ds-q-err" : "")} data-path={path}>
-      {field.help && <div className="ds-help">{field.help}</div>}
+    <div className="dsl" data-path={path}>
+      {field.help && <div className="dsq-help">{field.help}</div>}
       {items.map((it, i) => (
-        <div className="ds-item" key={i}>
-          <div className="ds-item-head">
-            <span>{field.label} {items.length > 1 ? i + 1 : ""}</span>
+        <div className="dsl-item" key={i}>
+          <div className="dsl-head">
+            <span className="dsl-num">{i + 1}</span>
+            <span className="dsl-title">{field.label}</span>
             {items.length > 1 && (
-              <button type="button" className="ds-link" onClick={() => update(items.filter((_, j) => j !== i))}>Remove</button>
+              <button type="button" className="dsl-remove" onClick={() => update(items.filter((_, j) => j !== i))} aria-label={`Remove ${field.label} ${i + 1}`}>Remove</button>
             )}
           </div>
           {field.fields.map((sub) => (
@@ -120,74 +166,9 @@ function ListField({ field, scope, setValue, answers, path, errors }) {
           ))}
         </div>
       ))}
-      <button type="button" className="ds-add" onClick={() => update([...items, {}])}>{field.addLabel}</button>
-      {err && <div className="ds-err-msg">{err.msg}</div>}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Start / retrieve screen
-// ---------------------------------------------------------------------------
-function StartScreen({ onStarted, onRetrieved }) {
-  const [location, setLocation] = useState("");
-  const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
-  const [rid, setRid] = useState("");
-  const [ranswer, setRanswer] = useState("");
-  const [busy, setBusy] = useState("");
-  const [msg, setMsg] = useState({});
-
-  const start = async (e) => {
-    e.preventDefault();
-    if (!location || !question || !answer.trim()) return setMsg({ start: "Choose a location, a security question and enter an answer." });
-    setBusy("start"); setMsg({});
-    try {
-      const applicationId = await startApplication({ location, question, answer });
-      onStarted({ applicationId, answer, location, question });
-    } catch (err) { setMsg({ start: err.message }); }
-    setBusy("");
-  };
-  const retrieve = async (e) => {
-    e.preventDefault();
-    if (!rid.trim() || !ranswer.trim()) return setMsg({ retrieve: "Enter your Application ID and the answer to your security question." });
-    setBusy("retrieve"); setMsg({});
-    try {
-      const rec = await retrieveApplication({ applicationId: rid, answer: ranswer });
-      onRetrieved(rec, ranswer);
-    } catch (err) { setMsg({ retrieve: err.message }); }
-    setBusy("");
-  };
-
-  return (
-    <div className="ds-start">
-      <form className="ds-card" onSubmit={start}>
-        <h2>Start an Application</h2>
-        <p>Answer the questions exactly as they will appear on your official DS-160. You can save at any time and come back later with your Application ID.</p>
-        <label className="ds-label" htmlFor="ds-loc">Select a location where you will be applying for this visa <span className="ds-req">*</span></label>
-        <select id="ds-loc" value={location} onChange={(e) => setLocation(e.target.value)}>
-          <option value="">- SELECT ONE -</option>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}
-        </select>
-        <label className="ds-label" htmlFor="ds-sq">Security question <span className="ds-req">*</span></label>
-        <select id="ds-sq" value={question} onChange={(e) => setQuestion(e.target.value)}>
-          <option value="">- SELECT ONE -</option>{SECURITY_QUESTIONS.map((q) => <option key={q}>{q}</option>)}
-        </select>
-        <label className="ds-label" htmlFor="ds-sa">Answer <span className="ds-req">*</span></label>
-        <input id="ds-sa" value={answer} maxLength={50} autoComplete="off" onChange={(e) => setAnswer(e.target.value.toUpperCase())} />
-        <div className="ds-help">You'll need this answer and your Application ID to open your application again.</div>
-        {msg.start && <div className="ds-alert">{msg.start}</div>}
-        <button className="ds-btn ds-primary" disabled={busy === "start"}>{busy === "start" ? "Starting…" : "Start an Application"}</button>
-      </form>
-      <form className="ds-card" onSubmit={retrieve}>
-        <h2>Retrieve an Application</h2>
-        <p>Continue an application you saved earlier.</p>
-        <label className="ds-label" htmlFor="ds-rid">Application ID <span className="ds-req">*</span></label>
-        <input id="ds-rid" value={rid} maxLength={12} placeholder="SP12AB34CD" onChange={(e) => setRid(e.target.value.toUpperCase())} />
-        <label className="ds-label" htmlFor="ds-ra">Answer to your security question <span className="ds-req">*</span></label>
-        <input id="ds-ra" value={ranswer} maxLength={50} autoComplete="off" onChange={(e) => setRanswer(e.target.value.toUpperCase())} />
-        {msg.retrieve && <div className="ds-alert">{msg.retrieve}</div>}
-        <button className="ds-btn" disabled={busy === "retrieve"}>{busy === "retrieve" ? "Opening…" : "Retrieve Application"}</button>
-      </form>
+      <button type="button" className="dsl-add" onClick={() => update([...items, {}])}>
+        <span aria-hidden>＋</span> Add another
+      </button>
     </div>
   );
 }
@@ -197,170 +178,306 @@ function StartScreen({ onStarted, onRetrieved }) {
 // ---------------------------------------------------------------------------
 export default function Ds160Form() {
   const navigate = useNavigate();
-  const [app, setApp] = useState(null); // { applicationId, answer, location, question }
+  const [phase, setPhase] = useState("loading"); // loading → form → done
+  const [app, setApp] = useState(null); // { applicationId, key } once the first answer is saved
   const [answers, setAnswers] = useState({});
   const [step, setStep] = useState(0); // index into visible sections; === length → Review
   const [reached, setReached] = useState(0);
   const [errors, setErrors] = useState([]);
-  const [dirty, setDirty] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState(null); // { kind: "ok" | "error", text }
-  const [done, setDone] = useState(false);
+  const [saveState, setSaveState] = useState("idle"); // idle | unsaved | saving | saved | error
+  const [notice, setNotice] = useState(null); // { kind: info | error | ok, text }
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [shake, setShake] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const answersRef = useRef(answers);
+  const appRef = useRef(null);
+  const stepRef = useRef(0);
+  const dirty = useRef(false);
+  const chain = useRef(Promise.resolve(true));
   const topRef = useRef(null);
 
   const sections = useMemo(() => visibleSections(answers), [answers]);
   const onReview = step >= sections.length;
   const section = onReview ? null : sections[step];
+  stepRef.current = step;
 
-  // Warn before leaving with unsaved answers (like the DS-160 does).
+  // ---- reopen a saved application (from a "continue later" link, or remembered by this browser)
   useEffect(() => {
-    const h = (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } };
+    let cancelled = false;
+    (async () => {
+      const q = new URLSearchParams(window.location.search);
+      const fromLink = q.get("app") && q.get("key");
+      const src = fromLink ? { applicationId: q.get("app"), key: q.get("key") } : remembered();
+      if (fromLink) window.history.replaceState(null, "", window.location.pathname);
+      if (src && src.applicationId && src.key) {
+        try {
+          const rec = await retrieveApplication(src);
+          if (cancelled) return;
+          const a = { applicationId: rec.application_id, key: src.key };
+          appRef.current = a; setApp(a); remember(a);
+          const ans = rec.answers || {};
+          answersRef.current = ans; setAnswers(ans);
+          const vis = visibleSections(ans);
+          const at = rec.current_section === "review" ? vis.length : Math.max(0, vis.findIndex((s) => s.id === rec.current_section));
+          setStep(at); setReached(rec.status === "completed" ? vis.length : at);
+          setSaveState("saved");
+          const name = titleCase([ans.APP_GIVEN_NAME, ans.APP_SURNAME].filter(Boolean).join(" "));
+          setNotice({ kind: "info", text: `Welcome back${name ? ", " + name : ""}! Your application is open where you left off.`, canRestart: true });
+        } catch (e) {
+          if (cancelled) return;
+          forget();
+          if (fromLink) setNotice({ kind: "error", text: `${e.message} You can start a new application below.` });
+        }
+      }
+      if (!cancelled) setPhase("form");
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // ---- saving (in order, one at a time); the record is created with the first save
+  const persist = useCallback(({ status = "in_progress", atStep } = {}) => {
+    chain.current = chain.current.then(async () => {
+      const ans = answersRef.current;
+      if (!appRef.current && !hasContent(ans)) return true;
+      setSaveState("saving");
+      try {
+        if (!appRef.current) {
+          const key = newKey();
+          const applicationId = await startApplication({ location: ans.INTERVIEW_LOCATION, key });
+          appRef.current = { applicationId, key };
+          setApp(appRef.current); remember(appRef.current);
+        }
+        const vis = visibleSections(ans);
+        const at = atStep ?? stepRef.current;
+        await saveApplication({ ...appRef.current, answers: cleanAnswers(ans), section: at >= vis.length ? "review" : vis[at]?.id, status });
+        if (answersRef.current === ans) { dirty.current = false; setSaveState("saved"); } else setSaveState("unsaved");
+        return true;
+      } catch (e) {
+        setSaveState("error");
+        setNotice({ kind: "error", text: "Your latest answers aren't saved yet: " + e.message });
+        return false;
+      }
+    });
+    return chain.current;
+  }, []);
+
+  // autosave a moment after you stop typing
+  useEffect(() => {
+    if (!dirty.current) return undefined;
+    const t = setTimeout(() => persist(), 2500);
+    return () => clearTimeout(t);
+  }, [answers, persist]);
+
+  // warn before leaving with unsaved answers
+  useEffect(() => {
+    const h = (e) => { if (dirty.current) { e.preventDefault(); e.returnValue = ""; } };
     window.addEventListener("beforeunload", h);
     return () => window.removeEventListener("beforeunload", h);
-  }, [dirty]);
+  }, []);
 
-  const goTo = (i) => {
-    setErrors([]); setNotice(null);
-    setStep(i); setReached((r) => Math.max(r, i));
-    requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  const setValue = (k, v) => {
+    const next = { ...answersRef.current, [k]: v };
+    answersRef.current = next;
+    dirty.current = true;
+    setAnswers(next);
+    setSaveState((s) => (s === "saving" ? s : "unsaved"));
+    setErrors((errs) => (errs.length ? errs.filter((e) => e.path !== k && !e.path.startsWith(k + ".")) : errs));
   };
 
-  const setValue = (k, v) => { setAnswers((a) => ({ ...a, [k]: v })); setDirty(true); };
+  const scrollTop = () => requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
 
-  const save = async (status = "in_progress", atStep = step) => {
-    setSaving(true); setNotice(null);
-    try {
-      const sectionId = atStep >= sections.length ? "review" : sections[atStep]?.id;
-      await saveApplication({ applicationId: app.applicationId, answer: app.answer, answers: cleanAnswers(answers), section: sectionId, status });
-      setDirty(false);
-      setNotice({ kind: "ok", text: `Saved at ${new Date().toLocaleTimeString()}. Application ID ${app.applicationId}.` });
-      setSaving(false);
-      return true;
-    } catch (err) {
-      setNotice({ kind: "error", text: "Not saved: " + err.message });
-      setSaving(false);
-      return false;
-    }
+  const goTo = (i) => {
+    setErrors([]); setMenuOpen(false);
+    if (notice && notice.kind !== "error") setNotice(null);
+    setStep(i); setReached((r) => Math.max(r, i));
+    if (dirty.current) persist({ atStep: i });
+    scrollTop();
   };
 
   const next = () => {
     const errs = validateSection(section, answers);
     setErrors(errs);
     if (errs.length) {
-      requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      setShake(true); setTimeout(() => setShake(false), 500);
+      requestAnimationFrame(() => {
+        const el = document.querySelector(`[data-path="${errs[0].path}"]`);
+        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+        el?.querySelector("input, select, textarea, button")?.focus({ preventScroll: true });
+      });
       return;
     }
+    dirty.current = true;
+    persist({ atStep: step + 1 });
     goTo(step + 1);
   };
 
   const finish = async () => {
     const bad = validateAll(answers).filter((r) => r.errors.length);
     if (bad.length) {
-      setNotice({ kind: "error", text: `Some pages still need answers: ${bad.map((b) => b.section.title).join(", ")}. Use Edit to complete them.` });
+      setNotice({ kind: "error", text: `A few pages still need answers: ${bad.map((b) => meta(b.section).short).join(", ")}. Tap Edit on those pages below.` });
+      scrollTop();
       return;
     }
-    if (await save("completed", sections.length)) setDone(true);
+    dirty.current = true;
+    if (await persist({ status: "completed", atStep: sections.length })) { setPhase("done"); scrollTop(); }
   };
 
-  if (!app) {
+  const continueLater = async () => {
+    dirty.current = true;
+    await persist();
+    if (!appRef.current) { setNotice({ kind: "info", text: "Answer at least one question first, then you can save it for later." }); return; }
+    setCopied(false); setLinkOpen(true);
+  };
+
+  const startOver = () => {
+    if (!window.confirm("Start a new application? This one stays saved, and you can still open it with its link.")) return;
+    forget();
+    appRef.current = null; answersRef.current = {}; dirty.current = false;
+    setApp(null); setAnswers({}); setStep(0); setReached(0); setErrors([]); setNotice(null); setSaveState("idle"); setPhase("form");
+    scrollTop();
+  };
+
+  const copyLink = async (e) => {
+    const input = e.currentTarget.parentElement.querySelector("input");   // before any await
+    try { await navigator.clipboard.writeText(input.value); setCopied(true); return; } catch { /* clipboard blocked: fall back */ }
+    input.focus(); input.select();
+    try { setCopied(document.execCommand("copy")); } catch { setCopied(false); }
+  };
+
+  const total = sections.length;
+  const pct = phase === "done" ? 100 : Math.round((Math.min(reached, total) / total) * 100);
+
+  if (phase === "loading") {
     return (
-      <Shell onHome={() => navigate("/")}>
-        <StartScreen
-          onStarted={(a) => { setApp(a); setAnswers({}); setStep(0); setReached(0); }}
-          onRetrieved={(rec, answer) => {
-            const ans = rec.answers || {};
-            setApp({ applicationId: rec.application_id, answer, location: rec.location, question: rec.security_question });
-            setAnswers(ans);
-            const vis = visibleSections(ans);
-            const at = rec.current_section === "review" ? vis.length : Math.max(0, vis.findIndex((s) => s.id === rec.current_section));
-            setStep(at); setReached(Math.max(at, rec.status === "completed" ? vis.length : at));
-          }}
-        />
-      </Shell>
+      <div className="ds160">
+        <TopBar onHome={() => navigate("/")} pct={0} />
+        <div className="ds-loading"><div className="ds-spinner" /> Opening your application…</div>
+      </div>
     );
   }
 
-  if (done) {
+  if (phase === "done") {
     return (
-      <Shell onHome={() => navigate("/")} appId={app.applicationId}>
-        <div className="ds-card ds-done">
-          <h2>Your answers have been saved</h2>
-          <p>Application ID: <strong className="ds-appid">{app.applicationId}</strong></p>
-          <p>Write this ID down. Your SlotPilot advisor will use these answers to prepare your official DS-160 on the U.S. Department of State website (ceac.state.gov). Nothing has been submitted to the U.S. government yet.</p>
-          <div className="ds-actions">
-            <button className="ds-btn" onClick={() => { setDone(false); }}>Back to Review</button>
-            <button className="ds-btn" onClick={() => window.print()}>Print / Save as PDF</button>
-            <button className="ds-btn ds-primary" onClick={() => navigate("/")}>Done</button>
-          </div>
-        </div>
-      </Shell>
-    );
-  }
-
-  // Left navigation, grouped like the DS-160
-  const groups = [];
-  sections.forEach((s, i) => {
-    let g = groups.find((x) => x.nav === s.nav);
-    if (!g) groups.push((g = { nav: s.nav, items: [] }));
-    g.items.push({ s, i });
-  });
-
-  return (
-    <Shell onHome={() => navigate("/")} appId={app.applicationId} location={app.location}>
-      <div className="ds-body" ref={topRef}>
-        <nav className="ds-nav" aria-label="Application sections">
-          {groups.map((g) => (
-            <div key={g.nav} className="ds-nav-group">
-              <div className="ds-nav-title">{g.nav}</div>
-              {g.items.map(({ s, i }) => (
-                <button key={s.id} type="button" disabled={i > reached}
-                  className={"ds-nav-item" + (i === step ? " on" : "") + (i < reached || (reached >= sections.length) ? " done" : "")}
-                  onClick={() => goTo(i)}>{s.title.replace(/^Family Information: |^Security and Background: /, "")}</button>
-              ))}
+      <div className="ds160">
+        <TopBar onHome={() => navigate("/")} pct={100} app={app} saveState="saved" />
+        <main className="ds-done-wrap" ref={topRef}>
+          <div className="ds-done">
+            <div className="ds-confetti" aria-hidden>{Array.from({ length: 18 }, (_, i) => <i key={i} />)}</div>
+            <div className="ds-done-check" aria-hidden>✓</div>
+            <h1>All done{answers.APP_GIVEN_NAME ? ", " + titleCase(answers.APP_GIVEN_NAME) : ""}!</h1>
+            <p>Your answers are saved. Your SlotPilot advisor will use them to prepare your official DS-160 on the U.S. Department of State website.</p>
+            <div className="ds-done-id">Your reference<strong>{app?.applicationId}</strong></div>
+            <div className="ds-done-actions">
+              <button type="button" className="ds-btn ghost" onClick={() => { setPhase("form"); setStep(sections.length); }}>Review answers</button>
+              <button type="button" className="ds-btn ghost" onClick={() => window.print()}>Print / Save PDF</button>
+              <button type="button" className="ds-btn primary" onClick={() => navigate("/")}>Back to SlotPilot</button>
             </div>
-          ))}
-          <div className="ds-nav-group">
-            <button type="button" disabled={reached < sections.length} className={"ds-nav-item ds-nav-review" + (onReview ? " on" : "")} onClick={() => goTo(sections.length)}>Review</button>
           </div>
-        </nav>
-        <select className="ds-nav-mobile" aria-label="Go to section" value={step} onChange={(e) => goTo(Number(e.target.value))}>
-          {sections.map((s, i) => <option key={s.id} value={i} disabled={i > reached}>{s.title}</option>)}
-          <option value={sections.length} disabled={reached < sections.length}>Review</option>
-        </select>
+        </main>
+      </div>
+    );
+  }
+
+  const m = meta(section);
+  return (
+    <div className="ds160">
+      <TopBar onHome={() => navigate("/")} pct={pct} app={app} saveState={saveState} onRetry={() => persist()} onLater={continueLater} />
+
+      <div className="ds-layout" ref={topRef}>
+        {/* step list */}
+        <aside className={cls("ds-steps", menuOpen && "open")} aria-label="Application sections">
+          <div className="ds-steps-head">Your application <span>{pct}%</span></div>
+          <ol>
+            {sections.map((s, i) => {
+              const sm = meta(s);
+              const state = i === step ? "current" : i < reached || reached >= total ? "done" : "todo";
+              return (
+                <li key={s.id}>
+                  <button type="button" disabled={i > reached} className={cls("ds-step", state)} onClick={() => goTo(i)} aria-current={i === step ? "step" : undefined}>
+                    <span className="ds-step-icon" aria-hidden>{state === "done" ? "✓" : sm.icon}</span>
+                    <span className="ds-step-label">{sm.short}</span>
+                  </button>
+                </li>
+              );
+            })}
+            <li>
+              <button type="button" disabled={reached < total} className={cls("ds-step", onReview ? "current" : "todo")} onClick={() => goTo(total)}>
+                <span className="ds-step-icon" aria-hidden>📋</span><span className="ds-step-label">Review & finish</span>
+              </button>
+            </li>
+          </ol>
+          <button type="button" className="ds-newapp" onClick={startOver}>Start a new application</button>
+        </aside>
 
         <main className="ds-main">
-          {notice && <div className={notice.kind === "ok" ? "ds-ok" : "ds-alert"} role="status">{notice.text}</div>}
+          {/* mobile: current step + menu */}
+          <button type="button" className="ds-mobile-steps" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen}>
+            <span>{onReview ? "📋 Review & finish" : `${m.icon} ${m.short}`}</span>
+            <span className="ds-mobile-count">{onReview ? "Last step" : `Step ${step + 1} of ${total}`} ▾</span>
+          </button>
+
+          {notice && (
+            <div className={cls("ds-notice", notice.kind)} role="status">
+              <span>{notice.text}</span>
+              {notice.canRestart && <button type="button" className="ds-link" onClick={startOver}>Not you? Start a new application</button>}
+              <button type="button" className="ds-notice-x" aria-label="Dismiss" onClick={() => setNotice(null)}>×</button>
+            </div>
+          )}
 
           {!onReview && (
-            <>
-              <h2 className="ds-title">{section.title}</h2>
+            <div key={section.id} className={cls("ds-card", "ds-enter", shake && "shake")}>
+              <header className="ds-sec">
+                <div className="ds-sec-icon" aria-hidden>{m.icon}</div>
+                <div>
+                  <div className="ds-sec-step">Step {step + 1} of {total}</div>
+                  <h1 className="ds-sec-title">{section.title}</h1>
+                  {m.intro && <p className="ds-sec-intro">{m.intro}</p>}
+                </div>
+              </header>
+
               {errors.length > 0 && (
                 <div className="ds-errors" role="alert">
-                  <strong>The following errors must be corrected before continuing:</strong>
-                  <ul>{errors.map((e) => (
-                    <li key={e.path}><button type="button" className="ds-link" onClick={() => document.querySelector(`[data-path="${e.path}"] input, [data-path="${e.path}"] select, [data-path="${e.path}"] textarea`)?.focus()}>{e.msg}</button></li>
+                  <strong>{errors.length === 1 ? "One thing needs your attention" : `${errors.length} things need your attention`}</strong>
+                  <ul>{errors.slice(0, 5).map((e) => (
+                    <li key={e.path}><a href={"#" + e.path} className="ds-link" onClick={(ev) => {
+                      ev.preventDefault();
+                      const el = document.querySelector(`[data-path="${e.path}"]`);
+                      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      el?.querySelector("input, select, textarea, button")?.focus({ preventScroll: true });
+                    }}>{e.msg}</a></li>
                   ))}</ul>
+                  {errors.length > 5 && <div className="ds-errors-more">…and {errors.length - 5} more, marked in red below.</div>}
                 </div>
               )}
-              <div className="ds-form">
+
+              <div className="ds-qs">
                 {section.fields.map((f, i) => (
                   <Field key={f.id || "h" + i} field={f} scope={answers} setValue={setValue} answers={answers} path={f.id || "h" + i} errors={errors} />
                 ))}
               </div>
-            </>
+            </div>
           )}
 
           {onReview && (
-            <>
-              <h2 className="ds-title">Review</h2>
-              <p className="ds-help">Check every answer carefully. Click <b>Edit</b> to change a page.</p>
+            <div className="ds-card ds-enter">
+              <header className="ds-sec">
+                <div className="ds-sec-icon" aria-hidden>📋</div>
+                <div>
+                  <div className="ds-sec-step">Last step</div>
+                  <h1 className="ds-sec-title">Review your answers</h1>
+                  <p className="ds-sec-intro">Check everything carefully. Tap <b>Edit</b> to change a page, then press <b>Submit to SlotPilot</b>.</p>
+                </div>
+              </header>
               {validateAll(answers).map(({ section: s, errors: errs }) => (
-                <section key={s.id} className="ds-review">
-                  <div className="ds-review-head">
-                    <h3>{s.title}</h3>
-                    {errs.length > 0 && <span className="ds-badge">Incomplete</span>}
-                    <button type="button" className="ds-link" onClick={() => goTo(sections.indexOf(s))}>Edit</button>
-                  </div>
+                <details key={s.id} className={cls("ds-review", errs.length && "bad")} open={errs.length > 0}>
+                  <summary>
+                    <span className="ds-review-icon" aria-hidden>{meta(s).icon}</span>
+                    <span className="ds-review-title">{s.title}</span>
+                    <span className={cls("ds-badge", errs.length ? "bad" : "ok")}>{errs.length ? "Needs answers" : "Complete"}</span>
+                    <button type="button" className="ds-edit" onClick={(e) => { e.preventDefault(); goTo(sections.indexOf(s)); }}>Edit</button>
+                  </summary>
                   <dl>
                     {reviewRows(s, answers).map((r, i) => r.heading ? (
                       <div key={i} className="ds-review-sub">{r.heading}</div>
@@ -375,53 +492,68 @@ export default function Ds160Form() {
                       <div className="ds-row" key={i}><dt>{r.label}</dt><dd>{r.value || "—"}</dd></div>
                     ))}
                   </dl>
-                </section>
+                </details>
               ))}
-            </>
+            </div>
           )}
 
-          <div className="ds-buttons">
-            <button type="button" className="ds-btn" disabled={step === 0} onClick={() => goTo(step - 1)}>
-              ◀ Back{step > 0 ? ": " + sections[step - 1].title.replace(/ Information.*$/, "") : ""}
-            </button>
-            <button type="button" className="ds-btn" disabled={saving} onClick={() => save()}>{saving ? "Saving…" : "Save"}</button>
+          <div className="ds-actions">
+            <button type="button" className="ds-btn ghost" disabled={step === 0} onClick={() => goTo(step - 1)}>← Back</button>
+            <button type="button" className="ds-btn ghost ds-later" onClick={continueLater}>Save & continue later</button>
             {!onReview ? (
-              <button type="button" className="ds-btn ds-primary" onClick={next}>
-                Next: {step + 1 < sections.length ? sections[step + 1].title.replace(/ Information.*$/, "") : "Review"} ▶
+              <button type="button" className="ds-btn primary" onClick={next}>
+                {step + 1 < total ? "Next" : "Review"} <span aria-hidden>→</span>
               </button>
             ) : (
-              <button type="button" className="ds-btn ds-primary" disabled={saving} onClick={finish}>Save and Finish</button>
+              <button type="button" className="ds-btn primary" disabled={saveState === "saving"} onClick={finish}>Submit to SlotPilot ✓</button>
             )}
           </div>
+
+          <p className="ds-foot">
+            SlotPilot helps you prepare your DS-160. This page is not the U.S. Department of State website and doesn't submit anything to the U.S. government.
+          </p>
         </main>
       </div>
-    </Shell>
+
+      {linkOpen && app && (
+        <div className="ds-modal" role="dialog" aria-modal="true" aria-labelledby="ds-modal-t" onClick={() => setLinkOpen(false)}>
+          <div className="ds-modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="ds-modal-icon" aria-hidden>🔖</div>
+            <h2 id="ds-modal-t">Your progress is saved</h2>
+            <p>This browser will reopen your application automatically. To continue on another device, keep this private link. Anyone with it can see your answers, so don't share it.</p>
+            <div className="ds-linkbox">
+              <input readOnly value={resumeLink(app.applicationId, app.key)} onFocus={(e) => e.target.select()} aria-label="Your private link" />
+              <button type="button" className="ds-btn primary" onClick={copyLink}>{copied ? "Copied ✓" : "Copy link"}</button>
+            </div>
+            <button type="button" className="ds-btn ghost" onClick={() => setLinkOpen(false)}>Keep going</button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
-function Shell({ children, onHome, appId, location }) {
+function TopBar({ onHome, pct, app, saveState, onRetry, onLater }) {
+  const chip = {
+    saving: <span className="ds-save saving"><i />Saving…</span>,
+    saved: <span className="ds-save saved">✓ Saved</span>,
+    unsaved: <span className="ds-save unsaved">Unsaved changes</span>,
+    error: <button type="button" className="ds-save error" onClick={onRetry}>Not saved · Retry</button>,
+  }[saveState];
   return (
-    <div className="ds160">
-      <header className="ds-top">
-        <div className="ds-top-in">
-          <button type="button" className="ds-home" onClick={onHome}>← SlotPilot</button>
-          <div className="ds-brand">
-            <div className="ds-brand-t">DS-160 Application Form</div>
-            <div className="ds-brand-s">Online Nonimmigrant Visa Application · prepared with SlotPilot</div>
-          </div>
-          {appId && (
-            <div className="ds-appbox">
-              <div>Application ID</div>
-              <strong className="ds-appid">{appId}</strong>
-              {location && <div className="ds-loc">{location}</div>}
-            </div>
-          )}
+    <header className="ds-top">
+      <div className="ds-top-in">
+        <button type="button" className="ds-brand" onClick={onHome} aria-label="Back to SlotPilot home">
+          <span className="ds-logo">SlotPilot</span>
+          <span className="ds-brand-sub">DS-160 Application</span>
+        </button>
+        <div className="ds-top-right">
+          {chip}
+          {app && <span className="ds-ref" title="Your reference number">{app.applicationId}</span>}
+          {onLater && <button type="button" className="ds-btn ghost small ds-top-later" onClick={onLater}>Continue later</button>}
         </div>
-      </header>
-      <div className="ds-disclaimer">
-        This is SlotPilot's copy of the DS-160 questions, used to collect your answers. It is not the U.S. Department of State website and does not submit anything to the U.S. government.
       </div>
-      <div className="ds-wrap">{children}</div>
-    </div>
+      <div className="ds-progress" aria-label={`${pct}% complete`}><div style={{ width: pct + "%" }} /></div>
+    </header>
   );
 }
