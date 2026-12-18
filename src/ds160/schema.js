@@ -18,29 +18,10 @@ import {
 
 export const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
+// Where the applicant will apply (the DS-160 asks this before the form starts).
 export const LOCATIONS = [
   "INDIA, CHENNAI", "INDIA, HYDERABAD", "INDIA, KOLKATA", "INDIA, MUMBAI", "INDIA, NEW DELHI",
   "OTHER (I WILL TELL MY AGENT)",
-];
-
-export const SECURITY_QUESTIONS = [
-  "WHAT IS THE GIVEN NAME OF YOUR MOTHER'S MOTHER?",
-  "WHAT IS THE GIVEN NAME OF YOUR FATHER'S FATHER?",
-  "WHAT IS YOUR MOTHER'S MAIDEN NAME?",
-  "WHAT WAS YOUR CHILDHOOD NICKNAME?",
-  "IN WHAT CITY DID YOU MEET YOUR SPOUSE/SIGNIFICANT OTHER?",
-  "WHAT IS THE NAME OF YOUR FAVORITE CHILDHOOD FRIEND?",
-  "WHAT STREET DID YOU LIVE ON IN THIRD GRADE?",
-  "WHAT IS YOUR OLDEST SIBLING'S BIRTHDAY MONTH AND YEAR?",
-  "WHAT IS THE MIDDLE NAME OF YOUR YOUNGEST CHILD?",
-  "WHAT IS YOUR OLDEST SIBLING'S MIDDLE NAME?",
-  "WHAT SCHOOL DID YOU ATTEND FOR SIXTH GRADE?",
-  "WHAT WAS THE NAME OF YOUR FIRST STUFFED ANIMAL?",
-  "IN WHAT CITY OR TOWN DID YOUR MOTHER AND FATHER MEET?",
-  "WHAT WAS THE LAST NAME OF YOUR THIRD GRADE TEACHER?",
-  "IN WHAT CITY OR TOWN WAS YOUR FIRST JOB?",
-  "WHAT IS THE NAME OF THE PLACE YOUR WEDDING RECEPTION WAS HELD?",
-  "WHAT IS THE NAME OF A COLLEGE YOU APPLIED TO BUT DIDN'T ATTEND?",
 ];
 
 // Purpose of trip → "Specify" options, as on the DS-160.
@@ -100,6 +81,8 @@ const married = (a) => ["MARRIED", "COMMON LAW MARRIAGE", "CIVIL UNION/DOMESTIC 
 const notWorking = (a) => ["HOMEMAKER", "NOT EMPLOYED", "RETIRED", ""].includes(a.PRESENT_OCCUPATION || "");
 
 // ---- pages ------------------------------------------------------------------
+// The DS-160's five Security and Background pages are not asked here: the DS-160
+// Autofill extension answers No to all of them on the official form.
 export const SECTIONS = [
   {
     id: "personal1", nav: "Personal", title: "Personal Information 1",
@@ -108,7 +91,7 @@ export const SECTIONS = [
       text("APP_GIVEN_NAME", "Given Names", { help: "If your passport doesn't include a given name, enter FNU.", name: true }),
       text("APP_FULL_NAME_NATIVE", "Full Name in Native Alphabet", { na: "Does Not Apply/Technology Not Available", upper: false }),
       yesno("OtherNames", "Have you ever used other names (i.e., maiden, religious, professional, alias, etc.)?"),
-      list("DListAlias", "Other names", [text("SURNAME", "Other Surnames Used", { name: true }), text("GIVEN_NAME", "Other Given Names Used", { name: true })], { showIf: yes("OtherNames") }),
+      list("DListAlias", "Other name", [text("SURNAME", "Other Surnames Used", { name: true }), text("GIVEN_NAME", "Other Given Names Used", { name: true })], { showIf: yes("OtherNames") }),
       yesno("TelecodeQuestion", "Do you have a telecode that represents your name?"),
       text("APP_TelecodeSURNAME", "Telecode Surnames", { showIf: yes("TelecodeQuestion"), pattern: "digits" }),
       text("APP_TelecodeGIVEN_NAME", "Telecode Given Names", { showIf: yes("TelecodeQuestion"), pattern: "digits" }),
@@ -142,6 +125,7 @@ export const SECTIONS = [
   {
     id: "travel", nav: "Travel", title: "Travel Information",
     fields: [
+      sel("INTERVIEW_LOCATION", "Where will you apply for your visa (U.S. Embassy or Consulate)?", LOCATIONS),
       head("Purpose of Trip to the U.S."),
       sel("PurposeOfTrip", "Purpose of Trip to the U.S.", Object.keys(PURPOSES)),
       { type: "select", id: "PurposeOfTripSpecify", label: "Specify", req: true, options: (a) => PURPOSES[a.PurposeOfTrip] || [], showIf: (a) => !!a.PurposeOfTrip },
@@ -409,59 +393,6 @@ export const SECTIONS = [
         date("MILITARY_SVC_TO", "Date of Service To", { past: true, after: "MILITARY_SVC_FROM" }),
       ], { showIf: yes("MILITARY_SERVICE_IND") }),
       ...sbQ("INSURGENT_ORG_IND", "Have you ever served in, been a member of, or been involved with a paramilitary unit, vigilante unit, rebel group, guerrilla group, or insurgent organization?"),
-    ],
-  },
-  {
-    id: "security1", nav: "Security and Background", title: "Security and Background: Part 1",
-    fields: [
-      ...sbQ("Disease", "Do you have a communicable disease of public health significance? (Communicable diseases of public significance include chancroid, gonorrhea, granuloma inguinale, infectious leprosy, lymphogranuloma venereum, infectious stage syphilis, active tuberculosis, and other diseases as determined by the Department of Health and Human Services.)"),
-      ...sbQ("Disorder", "Do you have a mental or physical disorder that poses or is likely to pose a threat to the safety or welfare of yourself or others?"),
-      ...sbQ("Druguser", "Are you or have you ever been a drug abuser or addict?"),
-    ],
-  },
-  {
-    id: "security2", nav: "Security and Background", title: "Security and Background: Part 2",
-    fields: [
-      ...sbQ("Arrested", "Have you ever been arrested or convicted for any offense or crime, even though subject of a pardon, amnesty, or other similar action?"),
-      ...sbQ("ControlledSubstances", "Have you ever violated, or engaged in a conspiracy to violate, any law relating to controlled substances?"),
-      ...sbQ("Prostitution", "Are you coming to the United States to engage in prostitution or unlawful commercialized vice or have you been engaged in prostitution or procuring prostitutes within the past 10 years?"),
-      ...sbQ("MoneyLaundering", "Have you ever been involved in, or do you seek to engage in, money laundering?"),
-      ...sbQ("HumanTrafficking", "Have you ever committed or conspired to commit a human trafficking offense in the United States or outside the United States?"),
-      ...sbQ("AssistedSevereTrafficking", "Have you ever knowingly aided, abetted, assisted or colluded with an individual who has committed, or conspired to commit a severe human trafficking offense in the United States or outside the United States?"),
-      ...sbQ("HumanTraffickingRelated", "Are you the spouse, son, or daughter of an individual who has committed or conspired to commit a human trafficking offense in the United States or outside the United States and have you, within the last five years, knowingly benefited from the trafficking activities?"),
-    ],
-  },
-  {
-    id: "security3", nav: "Security and Background", title: "Security and Background: Part 3",
-    fields: [
-      ...sbQ("IllegalActivity", "Do you seek to engage in espionage, sabotage, export control violations, or any other illegal activity while in the United States?"),
-      ...sbQ("TerroristActivity", "Do you seek to engage in terrorist activities while in the United States or have you ever engaged in terrorist activities?"),
-      ...sbQ("TerroristSupport", "Have you ever or do you intend to provide financial assistance or other support to terrorists or terrorist organizations?"),
-      ...sbQ("TerroristOrg", "Are you a member or representative of a terrorist organization?"),
-      ...sbQ("TerroristRel", "Are you the spouse, son, or daughter of an individual who has engaged in terrorist activity, including providing financial assistance or other support to terrorists or terrorist organizations, in the last five years?"),
-      ...sbQ("Genocide", "Have you ever ordered, incited, committed, assisted, or otherwise participated in genocide?"),
-      ...sbQ("Torture", "Have you ever committed, ordered, incited, assisted, or otherwise participated in torture?"),
-      ...sbQ("ExViolence", "Have you committed, ordered, incited, assisted, or otherwise participated in extrajudicial killings, political killings, or other acts of violence?"),
-      ...sbQ("ChildSoldier", "Have you ever engaged in the recruitment or the use of child soldiers?"),
-      ...sbQ("ReligiousFreedom", "Have you, while serving as a government official, been responsible for or directly carried out, at any time, particularly severe violations of religious freedom?"),
-      ...sbQ("PopulationControls", "Have you ever been directly involved in the establishment or enforcement of population controls forcing a woman to undergo an abortion against her free choice or a man or a woman to undergo sterilization against his or her free will?"),
-      ...sbQ("Transplant", "Have you ever been directly involved in the coercive transplantation of human organs or bodily tissue?"),
-    ],
-  },
-  {
-    id: "security4", nav: "Security and Background", title: "Security and Background: Part 4",
-    fields: [
-      ...sbQ("ImmigrationFraud", "Have you ever sought to obtain or assist others to obtain a visa, entry into the United States, or any other United States immigration benefit by fraud or willful misrepresentation or other unlawful means?"),
-      ...sbQ("Deport", "Have you ever been removed or deported from any country?"),
-    ],
-  },
-  {
-    id: "security5", nav: "Security and Background", title: "Security and Background: Part 5",
-    fields: [
-      ...sbQ("ChildCustody", "Have you ever withheld custody of a U.S. citizen child outside the United States from a person granted legal custody by a U.S. court?"),
-      ...sbQ("VotingViolation", "Have you voted in the United States in violation of any law or regulation?"),
-      ...sbQ("RenounceExp", "Have you ever renounced United States citizenship for the purposes of avoiding taxation?"),
-      ...sbQ("AttWoReimb", "Have you attended a public elementary school on student (F) status or a public secondary school after November 30, 1996 without reimbursing the school?"),
     ],
   },
 ];
