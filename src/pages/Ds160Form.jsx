@@ -27,12 +27,7 @@ const META = {
   former: { icon: "📜", short: "Former spouse", intro: "Details of your former spouse and the marriage." },
   work1: { icon: "💼", short: "Current work / study", intro: "What you do now." },
   work2: { icon: "🎓", short: "Past work & education", intro: "Previous jobs and the schools or colleges you attended." },
-  work3: { icon: "🗣️", short: "Languages & more", intro: "Languages you speak, countries you've visited and a few other details." },
-  security1: { icon: "🛡️", short: "Security · Part 1", intro: "Standard questions every applicant answers. Most people answer No to all of them." },
-  security2: { icon: "🛡️", short: "Security · Part 2", intro: "Standard questions every applicant answers. Most people answer No to all of them." },
-  security3: { icon: "🛡️", short: "Security · Part 3", intro: "Standard questions every applicant answers. Most people answer No to all of them." },
-  security4: { icon: "🛡️", short: "Security · Part 4", intro: "Standard questions every applicant answers. Most people answer No to all of them." },
-  security5: { icon: "🛡️", short: "Security · Part 5", intro: "Last page of questions. Next you'll review everything." },
+  work3: { icon: "🗣️", short: "Languages & more", intro: "Languages you speak, countries you've visited and a few other details. Last page before you review." },
 };
 const meta = (s) => META[s?.id] || { icon: "📝", short: s?.title, intro: "" };
 
