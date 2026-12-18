@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { GraduationCap, Plane, Building2, Globe, Users, TrendingUp, Award, Clock, Star, ArrowRight, Mail, MapPinIcon, ChevronLeft, ChevronRight, CheckCircle, Sun, Moon, Instagram } from 'lucide-react';
+import { GraduationCap, Plane, Building2, Globe, Users, TrendingUp, Award, Clock, Star, ArrowRight, Mail, MapPinIcon, ChevronLeft, ChevronRight, CheckCircle, Sun, Moon, Instagram, FileText } from 'lucide-react';
 
 
 // constant Earth — realistic 3D rotating globe component (uses an equirectangular world-map image at /public/images/world-map.jpg)
@@ -260,7 +260,7 @@ const ServiceSelection = () => {
           <div className="relative h-16 flex items-center justify-between">
 
             {/* Left Column: Placeholder to maintain center alignment */}
-            <div className="hidden md:block w-40" />
+            <div className="hidden md:block md:w-56" />
 
             {/* Center Column: SlotPilot Logo */}
             <div className="text-center flex-1">
@@ -274,8 +274,18 @@ const ServiceSelection = () => {
               </div>
             </div>
 
-            {/* Right Column: Theme Toggle */}
-            <div className="w-auto md:w-40 flex justify-end items-center gap-2 sm:gap-4">
+            {/* Right Column: Fill DS-160 + Theme Toggle */}
+            <div className="w-auto md:w-56 flex justify-end items-center gap-2 sm:gap-4">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => navigate('/ds-160')}
+                className="rounded-full bg-gradient-to-r from-amber-600 to-rose-500 text-white hover:opacity-90 whitespace-nowrap min-h-[40px] px-3 sm:px-4"
+                title="Fill your DS-160 visa application form"
+              >
+                <FileText className="w-4 h-4 mr-1.5" />
+                <span className="hidden sm:inline">Fill&nbsp;</span>DS-160
+              </Button>
               {/* Theme Switcher Button */}
               <Button
                 type="button"
