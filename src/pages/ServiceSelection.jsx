@@ -319,10 +319,10 @@ const ServiceSelection = () => {
               route: "/communities"
             },
             {
-              title: "DS-160 Autofill Extension",
-              desc: "Our free Chrome extension fills the official DS-160 form for you from your SlotPilot answers",
+              title: "Slot Booking Extension",
+              desc: "Monitor & auto-book visa slots with the SlotPilot Chrome extension",
               icon: <Puzzle className="w-8 h-8 text-primary-foreground" />,
-              items: ["Fills the official DS-160", "Uses your saved answers", "Goes page by page", "Saves PDF copies", "Never signs or submits"],
+              items: ["Monitors visa slots", "Auto-books open slots", "Alerts for new dates", "No extra account needed", "Uses your own sign-in"],
               buttonText: "Add to Chrome",
               buttonIcon: <Download className="w-5 h-5 mr-2" />,
               href: EXTENSION_URL,
