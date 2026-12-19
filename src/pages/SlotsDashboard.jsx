@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { RefreshCw, MapPin, CalendarDays, AlertCircle, Info, ChevronDown, ChevronUp, ArrowUp } from "lucide-react";
+import { RefreshCw, MapPin, CalendarDays, AlertCircle, Info, ChevronDown, ChevronUp, ArrowUp, X } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { WHATSAPP_CHANNEL_URL } from "@/lib/company";
 import { REFRESH_EVERY_MS, OFFICIAL_BOOKING_URL } from "@/slots/config";
-import { fetchSlots, SlotsNotConnected, buildTree, SORTS, NOT_SET, fmtDay, fmtSeen, daysFromToday, ago } from "@/slots/data";
+import { fetchSlots, SlotsNotConnected, buildTree, SORTS, NOT_SET, fmtDay, fmtSeen, ago } from "@/slots/data";
 
 // One page, all from the "Alerts" tab of the slots sheet:
 //   country names at the top → click one to scroll to that country's section below,
@@ -15,16 +15,8 @@ const CODES = { india: "IN", canada: "CA", "united kingdom": "GB", uk: "GB", mex
 const code = (c) => (c === NOT_SET ? "?" : CODES[c.toLowerCase()] || c.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase());
 const visaName = (v) => (v === NOT_SET ? "Visa type not specified" : v === "Other" ? "Other visas" : `${v} visa`);
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
-const away = (t) => { const d = daysFromToday(t); return d === 0 ? "today" : d === 1 ? "tomorrow" : d > 0 ? `in ${d} days` : `${-d} day${d === -1 ? "" : "s"} ago`; };
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const countryId = (c) => "country-" + slug(c);
-const STATUS = {
-  open: { label: "Available", cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" },
-  ghost: { label: "Gone quickly", cls: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200" },
-  other: { label: "Other alert", cls: "bg-sky-100 text-sky-900 dark:bg-sky-400/15 dark:text-sky-200" },
-  past: { label: "Date passed", cls: "bg-muted text-muted-foreground" },
-  nodate: { label: "No date", cls: "bg-muted text-muted-foreground" },
-};
 const ROWS = 10;
 
 // Scroll to an element below the sticky site header, and keep the address in step
@@ -180,7 +172,86 @@ export default function SlotsDashboard() {
           </div>
         </div>
       </main>
+      <WhatsAppPopup />
     </PageShell>
+  );
+}
+
+// A popup inviting visitors to the WhatsApp channel, 5 seconds after they land on the page.
+// Closed once, it stays away for a week (remembered in this browser only).
+const POPUP_KEY = "slotpilot-wa-popup-closed";
+const POPUP_DELAY_MS = 5000;
+const POPUP_QUIET_DAYS = 7;
+function WhatsAppPopup() {
+  const [open, setOpen] = useState(false);
+  const joinRef = useRef(null);
+  const lastFocus = useRef(null);
+
+  useEffect(() => {
+    try {
+      const at = Number(localStorage.getItem(POPUP_KEY) || 0);
+      if (at && Date.now() - at < POPUP_QUIET_DAYS * 86400e3) return;
+    } catch { /* storage blocked: just show it */ }
+    let shown = false;
+    const show = () => {
+      if (shown) return;
+      if (document.hidden) { document.addEventListener("visibilitychange", show, { once: true }); return; } // wait until they're looking
+      shown = true; lastFocus.current = document.activeElement; setOpen(true);
+    };
+    const t = setTimeout(show, POPUP_DELAY_MS);
+    return () => { clearTimeout(t); document.removeEventListener("visibilitychange", show); };
+  }, []);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    try { localStorage.setItem(POPUP_KEY, String(Date.now())); } catch { /* ignore */ }
+    lastFocus.current?.focus?.();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    joinRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") { // keep focus inside the popup
+        const f = [...document.querySelectorAll("#wa-popup a, #wa-popup button")];
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1]?.focus(); }
+        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0]?.focus(); }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, close]);
+
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-4 sm:items-center" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div id="wa-popup" role="dialog" aria-modal="true" aria-labelledby="wa-popup-title" aria-describedby="wa-popup-text"
+        className="relative w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
+        <button type="button" onClick={close} aria-label="Close"
+          className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+        <div className="grid h-12 w-12 place-items-center rounded-xl bg-[#1fa855] text-white" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" /><path d="M8.5 10.5h7M8.5 13.5h4.5" /></svg>
+        </div>
+        <h2 id="wa-popup-title" className="mt-4 text-xl font-bold text-foreground">Get new slot dates on WhatsApp</h2>
+        <p id="wa-popup-text" className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Join SlotPilot's free WhatsApp channel and see new visa interview dates the moment our alerts find them.
+        </p>
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+          <a ref={joinRef} href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" onClick={close}
+            className="inline-flex h-11 flex-1 items-center justify-center rounded-lg bg-[#1fa855] px-4 text-sm font-semibold text-white hover:bg-[#178a45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+            Join WhatsApp channel
+          </a>
+          <button type="button" onClick={close}
+            className="inline-flex h-11 items-center justify-center rounded-lg border px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            Maybe later
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -225,37 +296,32 @@ function VisaTable({ v }) {
       {/* phones: one stacked row per date */}
       <ul className="divide-y sm:hidden">
         {shown.map((r) => (
-          <li key={r.id} className={`flex items-start justify-between gap-3 px-4 py-3 ${r.status === "open" ? "" : "text-muted-foreground"}`}>
+          <li key={r.id} className="px-4 py-3">
             <div className="min-w-0">
               <p className="font-semibold tabular-nums text-foreground">{r.date != null ? fmtDay(r.date) : r.dateText || "No date"}</p>
-              <p className="mt-0.5 flex items-center gap-1 text-sm"><MapPin className="h-3.5 w-3.5 flex-none" aria-hidden="true" />{r.vac}{r.date != null && <> · {away(r.date)}</>}</p>
+              <p className="mt-0.5 flex items-center gap-1 text-sm"><MapPin className="h-3.5 w-3.5 flex-none" aria-hidden="true" />{r.vac}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">Alert received {r.seen ? fmtSeen(r.seen) : "—"}{r.status === "other" && r.kind ? ` · ${r.kind}` : ""}</p>
             </div>
-            <span className={`mt-0.5 inline-flex flex-none whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span>
           </li>
         ))}
       </ul>
       <div className="hidden overflow-x-auto sm:block">
-        <table className="w-full min-w-[620px] text-sm">
+        <table className="w-full min-w-[480px] text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th scope="col" className="px-5 py-2.5 font-semibold">Visa centre</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">Slot date</th>
-              <th scope="col" className="px-3 py-2.5 font-semibold">Status</th>
-              <th scope="col" className="px-3 py-2.5 font-semibold">When</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">Alert received</th>
               {showKind && <th scope="col" className="px-3 py-2.5 font-semibold">Kind</th>}
             </tr>
           </thead>
           <tbody className="divide-y">
             {shown.map((r) => (
-              <tr key={r.id} className={r.status === "open" ? "" : "text-muted-foreground"}>
+              <tr key={r.id}>
                 <td className="whitespace-nowrap px-5 py-2.5">
                   <span className="inline-flex items-center gap-1.5 font-medium text-foreground"><MapPin className="h-3.5 w-3.5 flex-none text-muted-foreground" aria-hidden="true" />{r.vac}</span>
                 </td>
                 <td className="whitespace-nowrap px-3 py-2.5 font-medium tabular-nums text-foreground">{r.date != null ? fmtDay(r.date) : r.dateText || "—"}</td>
-                <td className="px-3 py-2.5"><span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span></td>
-                <td className="whitespace-nowrap px-3 py-2.5 tabular-nums">{r.date != null ? away(r.date) : "—"}</td>
                 <td className="whitespace-nowrap px-3 py-2.5 tabular-nums">{r.seen ? fmtSeen(r.seen) : "—"}</td>
                 {showKind && <td className="px-3 py-2.5">{r.kind || "—"}</td>}
               </tr>
