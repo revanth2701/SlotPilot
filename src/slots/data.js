@@ -67,32 +67,36 @@ const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
 const yes = (s) => /^(yes|y|true|1)$/i.test(String(s || "").trim());
 const titleCase = (s) => String(s || "").trim().toLowerCase().replace(/(^|[\s/(-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
 
-export function rowsToSlots(rows, { now = Date.now() } = {}) {
+// Every row of the sheet becomes one record; nothing is dropped.
+// status: "open" (upcoming slot alert), "ghost" (Ghost slot = YES), "past" (slot date already gone),
+//         "other" (Kind isn't "slots", e.g. "no slots"), "nodate" (no slot date)
+export const NOT_SET = "Not specified";
+export function rowsToRecords(rows, { now = Date.now() } = {}) {
   if (!rows.length) return [];
   const head = rows[0].map(norm);
   const idx = {};
   for (const [k, names] of Object.entries(COLS)) idx[k] = head.findIndex((h) => names.includes(h));
-  if (idx.slotDate < 0 || idx.vac < 0) throw new Error("The sheet doesn't have the expected columns (Slot date, VAC location).");
+  if (idx.slotDate < 0 && idx.country < 0) throw new Error("The sheet doesn't have the expected columns (Country, Slot date).");
   const get = (r, k) => (idx[k] >= 0 ? (r[idx[k]] ?? "").trim() : "");
   const today = todayIST(now);
-  const best = new Map();
-  for (const r of rows.slice(1)) {
-    const kind = norm(get(r, "kind"));
-    if (kind && !kind.startsWith("slot")) continue;          // only slot alerts ("slots"), not e.g. "no slots"
-    if (yes(get(r, "ghost"))) continue;                      // ghost slots weren't really bookable
-    const vacRaw = get(r, "vac");
-    if (!vacRaw || /\btest\b/i.test(vacRaw)) continue;       // test rows
+  return rows.slice(1).map((r, i) => {
     const date = parseDay(get(r, "slotDate"));
-    if (date == null || date < today) continue;              // slot already in the past
-    const seen = parseAlertTime(get(r, "alertTime"), get(r, "alertDate"), get(r, "alertHour"));
-    const country = titleCase(get(r, "country")) || "Other";
-    const visa = get(r, "visa") || "Other";
-    const vac = titleCase(vacRaw);
-    const key = [country, visa.toLowerCase(), vac, date].join("|");
-    const prev = best.get(key);
-    if (!prev || (seen ?? 0) > (prev.seen ?? 0)) best.set(key, { country, visa, vac, date, seen });
-  }
-  return [...best.values()];
+    const ghost = yes(get(r, "ghost"));
+    const kind = get(r, "kind");
+    const slotKind = !kind || norm(kind).startsWith("slot");
+    return {
+      id: i,
+      country: titleCase(get(r, "country")) || NOT_SET,
+      visa: get(r, "visa") || NOT_SET,
+      vac: titleCase(get(r, "vac")) || NOT_SET,
+      kind,
+      date,
+      dateText: get(r, "slotDate"),
+      seen: parseAlertTime(get(r, "alertTime"), get(r, "alertDate"), get(r, "alertHour")),
+      ghost,
+      status: !slotKind ? "other" : date == null ? "nodate" : date < today ? "past" : ghost ? "ghost" : "open",
+    };
+  });
 }
 
 export async function fetchSlots({ signal } = {}) {
@@ -100,40 +104,41 @@ export async function fetchSlots({ signal } = {}) {
   if (!res.ok) throw new Error(`The slots sheet answered ${res.status}.`);
   const text = await res.text();
   if (/^\s*</.test(text)) throw new Error("The slots sheet isn't shared publicly yet.");
-  return rowsToSlots(parseCsv(text));
+  return rowsToRecords(parseCsv(text));
 }
 
 // ---- grouping for the page -----------------------------------------------------
-const COUNTRY_ORDER = ["India", "Canada", "United Kingdom", "Uk", "Mexico", "Other"];
-export function groupSlots(slots, { visa = "all", sinceMs = null } = {}) {
-  const list = slots.filter((s) => (visa === "all" || s.visa.toLowerCase() === visa.toLowerCase()) && (sinceMs == null || (s.seen ?? 0) >= sinceMs));
-  const byCountry = new Map();
-  for (const s of list) {
-    if (!byCountry.has(s.country)) byCountry.set(s.country, new Map());
-    const byVisa = byCountry.get(s.country);
-    if (!byVisa.has(s.visa)) byVisa.set(s.visa, new Map());
-    const byVac = byVisa.get(s.visa);
-    if (!byVac.has(s.vac)) byVac.set(s.vac, []);
-    byVac.get(s.vac).push(s);
-  }
-  const countries = [...byCountry.entries()].map(([country, byVisa]) => {
-    const visas = [...byVisa.entries()].map(([visa, byVac]) => ({
-      visa,
-      centres: [...byVac.entries()].map(([vac, ds]) => ({ vac, slots: ds.sort((a, b) => a.date - b.date) }))
-        .sort((a, b) => a.slots[0].date - b.slots[0].date),
-    })).sort((a, b) => a.visa.localeCompare(b.visa));
-    const all = visas.flatMap((v) => v.centres.flatMap((c) => c.slots));
-    return { country, visas, count: all.length, lastSeen: Math.max(...all.map((s) => s.seen ?? 0)), earliest: Math.min(...all.map((s) => s.date)) };
-  });
-  countries.sort((a, b) => {
-    const ia = COUNTRY_ORDER.indexOf(a.country), ib = COUNTRY_ORDER.indexOf(b.country);
-    if (ia !== ib) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
-    return b.count - a.count || a.country.localeCompare(b.country);
-  });
-  return countries;
+const byName = (a, b) => (a === NOT_SET) - (b === NOT_SET) || a.localeCompare(b);
+function stats(recs) {
+  const open = new Set(recs.filter((r) => r.status === "open").map((r) => r.vac + "|" + r.date));
+  const openDates = recs.filter((r) => r.status === "open").map((r) => r.date);
+  const seen = recs.map((r) => r.seen ?? 0);
+  return {
+    count: recs.length,
+    open: open.size,
+    earliestOpen: openDates.length ? Math.min(...openDates) : null,
+    lastSeen: seen.length ? Math.max(...seen) : 0,
+  };
 }
+const groupBy = (list, key) => list.reduce((m, r) => (m.get(r[key]) ? m.get(r[key]).push(r) : m.set(r[key], [r]), m), new Map());
 
-export const visaTypes = (slots) => [...new Set(slots.map((s) => s.visa))].sort((a, b) => (a === "Other") - (b === "Other") || a.localeCompare(b));
+// All countries in the sheet, always; the period only narrows which rows count.
+export function buildTree(records, { sinceMs = null } = {}) {
+  const inPeriod = (r) => sinceMs == null || (r.seen ?? 0) >= sinceMs;
+  return [...groupBy(records, "country").entries()].map(([country, all]) => {
+    const recs = all.filter(inPeriod);
+    const visas = [...groupBy(all, "visa").keys()].sort(byName).map((visa) => {
+      const vr = recs.filter((r) => r.visa === visa);
+      const centres = [...groupBy(vr, "vac").entries()].map(([vac, cr]) => ({
+        vac,
+        rows: cr.slice().sort((a, b) => (a.date ?? Infinity) - (b.date ?? Infinity) || (b.seen ?? 0) - (a.seen ?? 0)),
+        ...stats(cr),
+      })).sort((a, b) => (a.earliestOpen ?? Infinity) - (b.earliestOpen ?? Infinity) || byName(a.vac, b.vac));
+      return { visa, centres, ...stats(vr) };
+    });
+    return { country, visas, ...stats(recs) };
+  }).sort((a, b) => byName(a.country, b.country));
+}
 
 // ---- display -------------------------------------------------------------------
 const fmtOpts = (o) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", ...o });
