@@ -34,7 +34,7 @@ function scrollToId(id, { smooth = true, updateUrl = true } = {}) {
   if (!el) return false;
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   el.scrollIntoView({ behavior: smooth && !reduce ? "smooth" : "auto", block: "start" });
-  if (updateUrl) window.history.replaceState(window.history.state, "", `${window.location.pathname}#${id}`);
+  if (updateUrl) { try { window.history.replaceState(window.history.state, "", `${window.location.pathname}#${id}`); } catch { /* some embedded viewers block this */ } }
   return true;
 }
 
