@@ -1,3 +1,4 @@
+import PageShell from "@/components/site/PageShell";
 import { useState, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -143,6 +144,7 @@ const CollegesListPage = () => {
   );
 
   return (
+    <PageShell>
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-sky-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex flex-col items-center py-8 px-3 relative overflow-hidden transition-colors duration-300">
       {/* Soft animated background circles */}
       <div className="pointer-events-none absolute inset-0 -z-10">
@@ -153,9 +155,9 @@ const CollegesListPage = () => {
       <div className="w-full max-w-7xl mb-8">
         {/* Header */}
         <div className="flex flex-col items-center mb-8">
-          <div className="w-full flex flex-col items-center justify-center py-7 rounded-3xl bg-gradient-to-r from-indigo-700 via-blue-600 to-cyan-500 dark:from-indigo-900 dark:via-blue-800 dark:to-indigo-950 shadow-2xl animate-fade-in-down">
+          <div className="w-full flex flex-col items-center justify-center py-7 rounded-3xl bg-gradient-to-r from-[#0a2f63] to-[#0c4594] dark:from-[#0a2f63] dark:to-[#0b3a7a] shadow-2xl animate-fade-in-down">
             <h1 className="text-3xl sm:text-4xl font-extrabold text-white mb-2 text-center tracking-tight drop-shadow-lg">
-              🎓 Explore Colleges in {country}
+              Explore Colleges in {country}
             </h1>
             <p className="text-base sm:text-lg text-blue-100 dark:text-slate-300 text-center max-w-xl font-medium drop-shadow">
               Discover top colleges, search by name, city, or state, and find your best fit for higher education in{" "}
@@ -313,6 +315,7 @@ const CollegesListPage = () => {
         `}
       </style>
     </div>
+    </PageShell>
   );
 };
 

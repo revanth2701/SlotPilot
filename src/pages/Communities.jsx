@@ -1,3 +1,4 @@
+import SiteHeader from "@/components/site/SiteHeader";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -496,6 +497,7 @@ const Communities = () => {
       </div>
 
       <div className="relative z-10 flex flex-col min-h-screen">
+        <SiteHeader />
 
         {/* ════════════════════════════════════════════
             MAIN CONTENT
@@ -506,10 +508,8 @@ const Communities = () => {
           <header className="flex justify-between items-center mb-6">
             <div className="flex items-center gap-4">
               <div>
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tighter text-slate-900 dark:text-white">
-                  SLOT<span className="bg-gradient-to-r from-blue-600 to-violet-600 dark:from-blue-400 dark:to-violet-400 bg-clip-text text-transparent">PILOT</span>
-                </h1>
-                <p className="text-[9px] text-slate-400 dark:text-slate-600 tracking-[0.3em] font-bold uppercase">Intelligence Hub</p>
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary dark:text-white">Communities</h1>
+                <p className="text-sm text-muted-foreground">Questions, tips and experiences from students and travellers</p>
               </div>
             </div>
           </header>

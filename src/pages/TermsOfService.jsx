@@ -1,7 +1,9 @@
 import React from "react";
+import PageShell from "@/components/site/PageShell";
 
 const TermsOfService = () => (
-  <div className="max-w-3xl mx-auto px-4 py-6 sm:py-10">
+  <PageShell>
+  <div className="max-w-3xl mx-auto px-4 py-10 sm:py-14">
     <h1 className="font-bold text-primary mb-4 sm:mb-6 text-center" style={{ fontSize: "clamp(1.5rem, 4vw, 1.875rem)" }}>Terms of Service</h1>
     
     <section className="mb-6">
@@ -109,6 +111,7 @@ const TermsOfService = () => (
       </p>
     </section>
   </div>
+  </PageShell>
 );
 
 export default TermsOfService;
