@@ -40,6 +40,7 @@ export default function SlotsDashboard() {
   const [loading, setLoading] = useState(false);
   const [loadedAt, setLoadedAt] = useState(null);
   const [period, setPeriod] = useState("all");
+  const [sort, setSort] = useState("newest"); // newest alert first, or soonest slot date first
   const [params, setParams] = useSearchParams();
   const [, tick] = useState(0);
   const ctrl = useRef(null);
@@ -78,8 +79,8 @@ export default function SlotsDashboard() {
 
   const p = PERIODS.find((x) => x.id === period);
   const countries = useMemo(
-    () => (records ? buildTree(records, { sinceMs: p.ms == null ? null : Date.now() - p.ms }) : []),
-    [records, p, loadedAt]
+    () => (records ? buildTree(records, { sinceMs: p.ms == null ? null : Date.now() - p.ms, sort }) : []),
+    [records, p, loadedAt, sort]
   );
   const country = qCountry ? countries.find((c) => same(c.country, qCountry)) : null;
   const visa = country && qVisa ? country.visas.find((v) => same(v.visa, qVisa)) : null;
@@ -182,7 +183,16 @@ export default function SlotsDashboard() {
             <StepTitle n={3} title={`${visaName(visa.visa)} · ${country.country}`}
               sub={`${plural(visa.count, "row")} at ${plural(visa.centres.length, "visa centre")} · ${plural(visa.open, "open date")}`}
               back={{ label: `Visa types in ${country.country}`, onClick: () => go(country.country) }} />
-            <Legend />
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <Legend />
+              <div role="group" aria-label="Sort dates" className="flex items-center gap-1 rounded-lg border bg-card p-1 text-sm">
+                {[["newest", "Newest alerts first"], ["soonest", "Soonest date first"]].map(([id, label]) => (
+                  <button key={id} type="button" aria-pressed={sort === id} onClick={() => setSort(id)}
+                    className={`h-9 rounded-md px-3 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      sort === id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{label}</button>
+                ))}
+              </div>
+            </div>
             {visa.centres.length === 0
               ? <Empty title={`No ${visaName(visa.visa)} rows found in the ${p.label.toLowerCase()}`} onWiden={() => setPeriod("all")} />
               : <div className="space-y-5">{visa.centres.map((ct) => <CentreTable key={ct.vac} ct={ct} />)}</div>}
@@ -293,7 +303,7 @@ function VisaCard({ v, onOpen }) {
 
 function Legend() {
   return (
-    <ul className="mb-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground" aria-label="What the statuses mean">
+    <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground" aria-label="What the statuses mean">
       {Object.values(STATUS).map((s) => (
         <li key={s.label} className="flex items-center gap-1.5"><Badge s={s} />{s.note}</li>
       ))}
@@ -322,7 +332,7 @@ function CentreTable({ ct }) {
               <th scope="col" className="px-5 py-2.5 font-semibold">Slot date</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">Status</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">When</th>
-              <th scope="col" className="px-3 py-2.5 font-semibold">Found</th>
+              <th scope="col" className="px-3 py-2.5 font-semibold">Alert received</th>
               {showKind && <th scope="col" className="px-3 py-2.5 font-semibold">Kind</th>}
             </tr>
           </thead>

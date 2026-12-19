@@ -120,6 +120,13 @@ export async function fetchSlots({ signal } = {}) {
 
 // ---- grouping for the page -----------------------------------------------------
 const byName = (a, b) => (a === NOT_SET) - (b === NOT_SET) || a.localeCompare(b);
+// newest alert first; "Not specified" always last
+const byLatest = (ka) => (a, b) => (a[ka] === NOT_SET) - (b[ka] === NOT_SET) || (b.lastSeen || 0) - (a.lastSeen || 0) || byName(a[ka], b[ka]);
+// rows: "newest" = latest alert first (then soonest date); "soonest" = soonest slot date first (then latest alert)
+export const SORTS = {
+  newest: (a, b) => (b.seen ?? 0) - (a.seen ?? 0) || (a.date ?? Infinity) - (b.date ?? Infinity),
+  soonest: (a, b) => (a.date ?? Infinity) - (b.date ?? Infinity) || (b.seen ?? 0) - (a.seen ?? 0),
+};
 function stats(recs) {
   const open = new Set(recs.filter((r) => r.status === "open").map((r) => r.vac + "|" + r.date));
   const openDates = recs.filter((r) => r.status === "open").map((r) => r.date);
@@ -134,21 +141,23 @@ function stats(recs) {
 const groupBy = (list, key) => list.reduce((m, r) => (m.get(r[key]) ? m.get(r[key]).push(r) : m.set(r[key], [r]), m), new Map());
 
 // All countries in the sheet, always; the period only narrows which rows count.
-export function buildTree(records, { sinceMs = null } = {}) {
+export function buildTree(records, { sinceMs = null, sort = "newest" } = {}) {
   const inPeriod = (r) => sinceMs == null || (r.seen ?? 0) >= sinceMs;
   return [...groupBy(records, "country").entries()].map(([country, all]) => {
     const recs = all.filter(inPeriod);
-    const visas = [...groupBy(all, "visa").keys()].sort(byName).map((visa) => {
+    const visas = [...groupBy(all, "visa").keys()].map((visa) => {
       const vr = recs.filter((r) => r.visa === visa);
       const centres = [...groupBy(vr, "vac").entries()].map(([vac, cr]) => ({
         vac,
-        rows: cr.slice().sort((a, b) => (a.date ?? Infinity) - (b.date ?? Infinity) || (b.seen ?? 0) - (a.seen ?? 0)),
+        rows: cr.slice().sort(SORTS[sort] || SORTS.newest),
         ...stats(cr),
-      })).sort((a, b) => (a.earliestOpen ?? Infinity) - (b.earliestOpen ?? Infinity) || byName(a.vac, b.vac));
+      })).sort(sort === "soonest"
+        ? (a, b) => (a.earliestOpen ?? Infinity) - (b.earliestOpen ?? Infinity) || byName(a.vac, b.vac)
+        : byLatest("vac"));
       return { visa, centres, ...stats(vr) };
-    });
+    }).sort(byLatest("visa"));
     return { country, visas, ...stats(recs) };
-  }).sort((a, b) => byName(a.country, b.country));
+  }).sort(byLatest("country"));
 }
 
 // ---- display -------------------------------------------------------------------
