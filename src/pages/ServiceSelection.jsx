@@ -4,10 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { GraduationCap, Plane, Building2, Globe, Users, TrendingUp, Award, Clock, Star, ArrowRight, MapPinIcon, ChevronLeft, ChevronRight, CheckCircle, FileText } from 'lucide-react';
+import { GraduationCap, Plane, Building2, Globe, Users, TrendingUp, Award, Clock, Star, ArrowRight, MapPinIcon, ChevronLeft, ChevronRight, CheckCircle, FileText, Puzzle, Download } from 'lucide-react';
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
-import { STARTED_YEAR, yearsOfExperience, VISAS_PROCESSED, fmt } from "@/lib/company";
+import { STARTED_YEAR, yearsOfExperience, VISAS_PROCESSED, fmt, EXTENSION_URL } from "@/lib/company";
 
 
 // constant Earth — realistic 3D rotating globe component (uses an equirectangular world-map image at /public/images/world-map.jpg)
@@ -289,7 +289,7 @@ const ServiceSelection = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-7xl mx-auto mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8 max-w-7xl mx-auto mb-16">
           {[
             {
               title: "Higher Education",
@@ -317,6 +317,16 @@ const ServiceSelection = () => {
               buttonText: "Explore Communities",
               buttonIcon: <Users className="w-5 h-5 mr-2" />,
               route: "/communities"
+            },
+            {
+              title: "DS-160 Autofill Extension",
+              desc: "Our free Chrome extension fills the official DS-160 form for you from your SlotPilot answers",
+              icon: <Puzzle className="w-8 h-8 text-primary-foreground" />,
+              items: ["Fills the official DS-160", "Uses your saved answers", "Goes page by page", "Saves PDF copies", "Never signs or submits"],
+              buttonText: "Add to Chrome",
+              buttonIcon: <Download className="w-5 h-5 mr-2" />,
+              href: EXTENSION_URL,
+              note: { text: "Extension privacy policy", route: "/privacy-policy" }
             }
           ].map((service, index) => (
             <Card
@@ -346,21 +356,36 @@ const ServiceSelection = () => {
               <CardContent className="flex flex-col flex-grow relative z-10">
                 <div className="space-y-3 text-sm flex-grow">
                   {service.items.map((item, i) => (
-                    <div key={i} className="flex items-center gap-3 text-slate-700 dark:text-slate-300">
-                      <div className="w-1.5 h-1.5 bg-primary rounded-full shadow-[0_0_10px_rgba(99,102,241,0.6)]" />
+                    <div key={i} className="flex items-start gap-3 text-slate-700 dark:text-slate-300">
+                      <div className="mt-1.5 w-1.5 h-1.5 flex-none bg-primary rounded-full shadow-[0_0_10px_rgba(99,102,241,0.6)]" />
                       <span>{item}</span>
                     </div>
                   ))}
+                  {service.note && (
+                    <button type="button" onClick={() => navigate(service.note.route)}
+                      className="pt-1 text-left text-xs font-medium text-slate-500 underline underline-offset-4 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white">
+                      {service.note.text}
+                    </button>
+                  )}
                 </div>
 
                 <div className="mt-6">
-                  <Button
-                    onClick={() => navigate(service.route)}
-                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-7 rounded-xl shadow-lg transform active:scale-95 transition-all"
-                  >
-                    {service.buttonIcon}
-                    {service.buttonText}
-                  </Button>
+                  {service.href ? (
+                    <Button asChild className="w-full h-16 whitespace-normal px-4 py-0 leading-tight text-center bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg transform active:scale-95 transition-all [&_svg]:flex-none">
+                      <a href={service.href} target="_blank" rel="noopener noreferrer" aria-label={`${service.buttonText} (opens the Chrome Web Store)`}>
+                        {service.buttonIcon}
+                        {service.buttonText}
+                      </a>
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={() => navigate(service.route)}
+                      className="w-full h-16 whitespace-normal px-4 py-0 leading-tight text-center bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg transform active:scale-95 transition-all [&_svg]:flex-none"
+                    >
+                      {service.buttonIcon}
+                      {service.buttonText}
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>
