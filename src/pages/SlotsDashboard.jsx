@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, CalendarDays, AlertCircle, Info, ChevronDown, ChevronUp, ArrowUp, X, Zap } from "lucide-react";
+import { MapPin, CalendarDays, AlertCircle, Info, ChevronDown, ChevronUp, ArrowUp, Zap } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { WHATSAPP_CHANNEL_URL } from "@/lib/company";
@@ -103,7 +103,10 @@ export default function SlotsDashboard() {
                 </span>
                 Live · updates every minute{loadedAt ? ` · last update ${ago(loadedAt)}` : ""}
               </p>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Recent Slots Availability</h1>
+              <div className="flex items-center gap-3">
+                <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Recent Slots Availability</h1>
+                <WhatsAppBadge />
+              </div>
               <p className="mt-3 text-base leading-relaxed text-muted-foreground">
                 The latest US visa interview dates our alerts have found. Tap a country to jump to its visa categories and dates.
               </p>
@@ -171,7 +174,7 @@ export default function SlotsDashboard() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline"><a href={OFFICIAL_BOOKING_URL} target="_blank" rel="noopener noreferrer">Book on the official site</a></Button>
-            <Button asChild className="bg-[#1fa855] text-white hover:bg-[#178a45]"><a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer">Join WhatsApp channel</a></Button>
+            <Button asChild className="bg-[#1fa855] text-white hover:bg-[#178a45]"><a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" onClick={markJoined}>Join WhatsApp channel</a></Button>
           </div>
         </div>
       </main>
@@ -180,42 +183,59 @@ export default function SlotsDashboard() {
   );
 }
 
-// A popup inviting visitors to the WhatsApp channel, 5 seconds after they land on the page.
-// Closed once, it stays away for a week (remembered in this browser only).
-const POPUP_KEY = "slotpilot-wa-popup-closed";
-const POPUP_DELAY_MS = 5000;
-const POPUP_QUIET_DAYS = 7;
+// ---- WhatsApp channel ----------------------------------------------------------
+// Rules: popup 5 s after landing; "Maybe later" brings it back once, 2 minutes later, and that
+// is the last one for the visit (this browser tab). Anyone who clicks a WhatsApp channel link on
+// this page is treated as joined and never sees the popup again (remembered in this browser).
+const WA_JOINED_KEY = "slotpilot-wa-joined";       // localStorage: "1" once they've clicked Join
+const WA_SHOWN_KEY = "slotpilot-wa-popups-shown";  // sessionStorage: popups shown this visit
+const WA_FIRST_MS = 5000;
+const WA_AGAIN_MS = 2 * 60 * 1000;
+const WA_MAX_PER_VISIT = 2;
+const store = (kind) => { try { return window[kind]; } catch { return null; } };
+const hasJoined = () => store("localStorage")?.getItem(WA_JOINED_KEY) === "1";
+function markJoined() {
+  try { store("localStorage")?.setItem(WA_JOINED_KEY, "1"); } catch { /* ignore */ }
+  window.dispatchEvent(new Event("slotpilot-wa-joined"));
+}
+const shownThisVisit = () => Number(store("sessionStorage")?.getItem(WA_SHOWN_KEY) || 0);
+const countShown = () => { try { store("sessionStorage")?.setItem(WA_SHOWN_KEY, String(shownThisVisit() + 1)); } catch { /* ignore */ } };
+
 function WhatsAppPopup() {
   const [open, setOpen] = useState(false);
   const joinRef = useRef(null);
   const lastFocus = useRef(null);
+  const timer = useRef(null);
+
+  const schedule = useCallback((ms) => {
+    clearTimeout(timer.current);
+    if (hasJoined() || shownThisVisit() >= WA_MAX_PER_VISIT) return;
+    const show = () => {
+      if (hasJoined() || shownThisVisit() >= WA_MAX_PER_VISIT) return;
+      if (document.hidden) { document.addEventListener("visibilitychange", show, { once: true }); return; } // wait until they're looking
+      countShown(); lastFocus.current = document.activeElement; setOpen(true);
+    };
+    timer.current = setTimeout(show, ms);
+  }, []);
 
   useEffect(() => {
-    try {
-      const at = Number(localStorage.getItem(POPUP_KEY) || 0);
-      if (at && Date.now() - at < POPUP_QUIET_DAYS * 86400e3) return;
-    } catch { /* storage blocked: just show it */ }
-    let shown = false;
-    const show = () => {
-      if (shown) return;
-      if (document.hidden) { document.addEventListener("visibilitychange", show, { once: true }); return; } // wait until they're looking
-      shown = true; lastFocus.current = document.activeElement; setOpen(true);
-    };
-    const t = setTimeout(show, POPUP_DELAY_MS);
-    return () => { clearTimeout(t); document.removeEventListener("visibilitychange", show); };
-  }, []);
+    schedule(shownThisVisit() === 0 ? WA_FIRST_MS : WA_AGAIN_MS); // reloaded after "Maybe later": the 2-minute one is still due
+    const onJoined = () => { clearTimeout(timer.current); setOpen(false); };
+    window.addEventListener("slotpilot-wa-joined", onJoined);
+    return () => { clearTimeout(timer.current); window.removeEventListener("slotpilot-wa-joined", onJoined); };
+  }, [schedule]);
 
-  const close = useCallback(() => {
+  const later = useCallback(() => {
     setOpen(false);
-    try { localStorage.setItem(POPUP_KEY, String(Date.now())); } catch { /* ignore */ }
     lastFocus.current?.focus?.();
-  }, []);
+    schedule(WA_AGAIN_MS); // does nothing once the visit's last popup has been shown
+  }, [schedule]);
 
   useEffect(() => {
     if (!open) return;
     joinRef.current?.focus();
     const onKey = (e) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") later();
       if (e.key === "Tab") { // keep focus inside the popup
         const f = [...document.querySelectorAll("#wa-popup a, #wa-popup button")];
         const i = f.indexOf(document.activeElement);
@@ -225,17 +245,13 @@ function WhatsAppPopup() {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, close]);
+  }, [open, later]);
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-4 sm:items-center" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-4 sm:items-center" onMouseDown={(e) => { if (e.target === e.currentTarget) later(); }}>
       <div id="wa-popup" role="dialog" aria-modal="true" aria-labelledby="wa-popup-title" aria-describedby="wa-popup-text"
         className="relative w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
-        <button type="button" onClick={close} aria-label="Close"
-          className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <X className="h-5 w-5" aria-hidden="true" />
-        </button>
         <div className="grid h-12 w-12 place-items-center rounded-xl bg-amber-400 text-slate-900" aria-hidden="true">
           <Zap className="h-7 w-7" fill="currentColor" strokeWidth={1.5} />
         </div>
@@ -244,17 +260,42 @@ function WhatsAppPopup() {
           New visa interview dates reach the channel the moment our alerts find them. It's free.
         </p>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-          <a ref={joinRef} href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" onClick={close}
+          <a ref={joinRef} href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" onClick={markJoined}
             className="inline-flex h-11 flex-1 items-center justify-center rounded-lg bg-[#1fa855] px-4 text-sm font-semibold text-white hover:bg-[#178a45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
             <Zap className="mr-1.5 h-4 w-4" fill="currentColor" strokeWidth={1.5} aria-hidden="true" />Join WhatsApp channel
           </a>
-          <button type="button" onClick={close}
+          <button type="button" onClick={later}
             className="inline-flex h-11 items-center justify-center rounded-lg border px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Maybe later
           </button>
         </div>
       </div>
     </div>
+  );
+}
+
+// Round green chat button beside the page heading: pops in, then gives a soft "ping" every few seconds.
+function WhatsAppBadge() {
+  return (
+    <>
+      <style>{`
+        @keyframes sp-wa-pop { 0% { transform: scale(0); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        @keyframes sp-wa-nudge { 0%, 86%, 100% { transform: scale(1); } 90% { transform: scale(1.14); } 94% { transform: scale(.96); } }
+        @keyframes sp-wa-ring { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.9); opacity: 0; } }
+        .sp-wa { animation: sp-wa-pop .45s cubic-bezier(.2,.9,.3,1.3) .6s both, sp-wa-nudge 5s ease-in-out 2s infinite; }
+        .sp-wa-ring { animation: sp-wa-ring 2.5s ease-out 1.2s infinite; }
+        @media (prefers-reduced-motion: reduce) { .sp-wa, .sp-wa-ring { animation: none; } .sp-wa-ring { display: none; } }
+      `}</style>
+      <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" onClick={markJoined}
+        aria-label="Join SlotPilot's WhatsApp channel" title="Join our WhatsApp channel"
+        className="sp-wa relative inline-grid h-11 w-11 flex-none place-items-center rounded-full bg-[#1fa855] text-white shadow-md transition-colors hover:bg-[#178a45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:h-12 sm:w-12">
+        <span className="sp-wa-ring absolute inset-0 rounded-full bg-[#1fa855]" aria-hidden="true" />
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="relative">
+          <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" />
+          <path d="M9.2 8.8c.3 2.4 2.4 4.9 5.6 5.8l1-1.2-1.6-1-1 .7c-.9-.4-1.8-1.3-2.2-2.2l.7-1-1-1.6z" fill="currentColor" stroke="none" />
+        </svg>
+      </a>
+    </>
   );
 }
 
