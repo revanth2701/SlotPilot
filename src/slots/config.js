@@ -7,7 +7,11 @@
 const DEFAULT_SLOTS_API_URL = "https://script.google.com/macros/s/AKfycbyWEfGHNUWovYLdh9_WHCwmlXzsk51icWHZTxzr8IeUR_BmY5-ItjRCRBC8sUVQxTV3/exec";
 export const SLOTS_API_URL = (import.meta.env.VITE_SLOTS_API_URL || DEFAULT_SLOTS_API_URL).trim();
 
-export const REFRESH_EVERY_MS = 2 * 60 * 1000; // re-read the feed every 2 minutes while the page is open
+// Re-read the feed every 60 seconds while the page is visible. The Apps Script keeps a copy for 60 seconds,
+// so reading more often would only return the same data.
+export const REFRESH_EVERY_MS = 60 * 1000;
+// When a visitor comes back to the tab, refresh at once if the data is older than this.
+export const REFRESH_ON_RETURN_MS = 30 * 1000;
 
 // Where applicants book their US visa interview (the official scheduling site; it shows its own sign-in).
 // Use the site's home address, not a copied sign-in link: those contain one-time codes and expire.

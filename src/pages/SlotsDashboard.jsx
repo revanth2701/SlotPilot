@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { RefreshCw, MapPin, CalendarDays, AlertCircle, Info, ChevronDown, ChevronUp, ArrowUp, X } from "lucide-react";
+import { MapPin, CalendarDays, AlertCircle, Info, ChevronDown, ChevronUp, ArrowUp, X, Zap } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { WHATSAPP_CHANNEL_URL } from "@/lib/company";
-import { REFRESH_EVERY_MS, OFFICIAL_BOOKING_URL } from "@/slots/config";
+import { REFRESH_EVERY_MS, REFRESH_ON_RETURN_MS, OFFICIAL_BOOKING_URL } from "@/slots/config";
 import { fetchSlots, SlotsNotConnected, buildTree, SORTS, NOT_SET, fmtDay, fmtSeen, ago } from "@/slots/data";
 
 // One page, all from the "Alerts" tab of the slots sheet:
@@ -53,11 +53,17 @@ export default function SlotsDashboard() {
     }
   }, []);
 
+  // Auto refresh: every minute while the page is visible, and at once when a visitor
+  // comes back to the tab with data older than 30 seconds. Nothing runs while the tab is hidden.
+  const lastLoad = useRef(0);
+  useEffect(() => { if (loadedAt) lastLoad.current = loadedAt; }, [loadedAt]);
   useEffect(() => {
     load();
     const id = setInterval(() => { if (!document.hidden) load(); }, REFRESH_EVERY_MS);
-    const t = setInterval(() => tick((n) => n + 1), 30000); // keep "x min ago" fresh
-    return () => { clearInterval(id); clearInterval(t); ctrl.current?.abort(); };
+    const onReturn = () => { if (!document.hidden && Date.now() - lastLoad.current > REFRESH_ON_RETURN_MS) load(); };
+    document.addEventListener("visibilitychange", onReturn);
+    const t = setInterval(() => tick((n) => n + 1), 15000); // keep "updated x ago" fresh
+    return () => { clearInterval(id); clearInterval(t); document.removeEventListener("visibilitychange", onReturn); ctrl.current?.abort(); };
   }, [load]);
 
   const countries = useMemo(() => (records ? buildTree(records) : []), [records, loadedAt]);
@@ -95,16 +101,13 @@ export default function SlotsDashboard() {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:hidden" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                 </span>
-                Live{loadedAt ? ` · updated ${ago(loadedAt)}` : ""}
+                Live · updates every minute{loadedAt ? ` · last update ${ago(loadedAt)}` : ""}
               </p>
               <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Recent Slots Availability</h1>
               <p className="mt-3 text-base leading-relaxed text-muted-foreground">
                 The latest US visa interview dates our alerts have found. Tap a country to jump to its visa categories and dates.
               </p>
             </div>
-            <Button type="button" variant="outline" onClick={load} disabled={loading} className="h-10">
-              <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />{loading ? "Refreshing…" : "Refresh"}
-            </Button>
           </div>
 
           {records && countries.length > 0 && (
@@ -233,17 +236,17 @@ function WhatsAppPopup() {
           className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
-        <div className="grid h-12 w-12 place-items-center rounded-xl bg-[#1fa855] text-white" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" /><path d="M8.5 10.5h7M8.5 13.5h4.5" /></svg>
+        <div className="grid h-12 w-12 place-items-center rounded-xl bg-amber-400 text-slate-900" aria-hidden="true">
+          <Zap className="h-7 w-7" fill="currentColor" strokeWidth={1.5} />
         </div>
-        <h2 id="wa-popup-title" className="mt-4 text-xl font-bold text-foreground">Get new slot dates on WhatsApp</h2>
+        <h2 id="wa-popup-title" className="mt-4 text-xl font-bold text-foreground">For faster updates, join our WhatsApp channel</h2>
         <p id="wa-popup-text" className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Join SlotPilot's free WhatsApp channel and see new visa interview dates the moment our alerts find them.
+          New visa interview dates reach the channel the moment our alerts find them. It's free.
         </p>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
           <a ref={joinRef} href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" onClick={close}
             className="inline-flex h-11 flex-1 items-center justify-center rounded-lg bg-[#1fa855] px-4 text-sm font-semibold text-white hover:bg-[#178a45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-            Join WhatsApp channel
+            <Zap className="mr-1.5 h-4 w-4" fill="currentColor" strokeWidth={1.5} aria-hidden="true" />Join WhatsApp channel
           </a>
           <button type="button" onClick={close}
             className="inline-flex h-11 items-center justify-center rounded-lg border px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
