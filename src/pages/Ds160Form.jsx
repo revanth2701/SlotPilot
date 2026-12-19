@@ -423,7 +423,7 @@ export default function Ds160Form() {
   const m = meta(section);
   return (
     <div className="ds160">
-      <TopBar onHome={() => navigate("/")} pct={pct} app={app} saveState={saveState} onRetry={() => persist()} onLater={continueLater} />
+      <TopBar onHome={() => navigate("/")} pct={pct} app={app} saveState={saveState} onRetry={() => persist()} />
 
       <div className="ds-layout" ref={topRef}>
         {/* step list */}
@@ -593,7 +593,7 @@ export default function Ds160Form() {
   );
 }
 
-function TopBar({ onHome, pct, app, saveState, onRetry, onLater }) {
+function TopBar({ onHome, pct, app, saveState, onRetry }) {
   const chip = {
     saving: <span className="ds-save saving"><i />Saving…</span>,
     saved: <span className="ds-save saved"><Check size={14} strokeWidth={2.4} aria-hidden="true" />Saved</span>,
@@ -610,7 +610,6 @@ function TopBar({ onHome, pct, app, saveState, onRetry, onLater }) {
         <div className="ds-top-right">
           {chip}
           {app && <span className="ds-ref" title="Your reference number">Ref. {app.sNo}</span>}
-          {onLater && <button type="button" className="ds-btn ghost small ds-top-later" onClick={onLater}>Continue later</button>}
         </div>
       </div>
       <div className="ds-progress" aria-label={`${pct}% complete`}><div style={{ width: pct + "%" }} /></div>
