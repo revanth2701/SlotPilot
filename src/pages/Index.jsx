@@ -11,6 +11,53 @@ import StudentDashboardNew from "@/components/StudentDashboardNew";
 import { GraduationCap, Globe, Users, CheckCircle, MapPin, TrendingUp, Award, Clock, Star, ArrowRight, Mail, MapPinIcon, ChevronLeft, ChevronRight, Home, Instagram } from "lucide-react";
 import heroImage from "@/assets/hero-education.jpg";
 import { motion, useInView } from "framer-motion";
+import { STARTED_YEAR, yearsOfExperience, currentYear } from "@/lib/company";
+
+// Counts up once when it scrolls into view. Defined outside the page so it does not
+// restart every time the page re-renders (e.g. when the testimonials rotate).
+const CountUp = ({ end, duration = 2000, suffix = "" }) => {
+  const [count, setCount] = useState(0);
+  const countRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !isVisible) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.5 }
+    );
+
+    if (countRef.current) {
+      observer.observe(countRef.current);
+    }
+
+    return () => {
+      if (countRef.current) {
+        observer.unobserve(countRef.current);
+      }
+    };
+  }, [isVisible]);
+
+  useEffect(() => {
+    if (!isVisible) return;
+
+    let startTime;
+    const animate = (currentTime) => {
+      if (!startTime) startTime = currentTime;
+      const progress = Math.min((currentTime - startTime) / duration, 1);
+      setCount(Math.floor(progress * end));
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      }
+    };
+    requestAnimationFrame(animate);
+  }, [isVisible, end, duration]);
+
+  return <span ref={countRef}>{count}{suffix}</span>;
+};
 
 const Index = () => {
   const navigate = useNavigate();
@@ -30,7 +77,7 @@ const Index = () => {
   ];
 
   const features = [
-    { icon: Users, title: "Expert Guidance", description: "Dedicated consultants with 10+ years of experience in international education" },
+    { icon: Users, title: "Expert Guidance", description: `Dedicated consultants guiding students abroad since ${STARTED_YEAR}` },
     { icon: Globe, title: "Global Network", description: "Partnerships with top universities across 6 countries for diverse opportunities" },
     { icon: CheckCircle, title: "End-to-End Support", description: "From application to visa processing, we handle every step of your journey" },
     { icon: GraduationCap, title: "Success Stories", description: "95% acceptance rate with over 5000+ students placed in top universities" }
@@ -40,7 +87,7 @@ const Index = () => {
     { value: 5000, suffix: "+", label: "Students Placed", icon: Users },
     { value: 95, suffix: "%", label: "Success Rate", icon: TrendingUp },
     { value: 1600, suffix: "+", label: "Partner Universities", icon: Globe },
-    { value: 15, suffix: "+", label: "Years Experience", icon: Award }
+    { value: yearsOfExperience(), suffix: "+", label: "Years Experience", icon: Award }
   ];
 
   const testimonials = [
@@ -94,7 +141,7 @@ const Index = () => {
     },
     {
       question: "What is your success rate?",
-      answer: "We maintain a 95% success rate with over 5000+ students successfully placed in top universities worldwide over the past 15 years."
+      answer: `We maintain a 95% success rate with over 5000+ students successfully placed in top universities worldwide since ${STARTED_YEAR}.`
     },
     {
       question: "Which countries do you cover?",
@@ -209,49 +256,6 @@ const Index = () => {
     setCurrentTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length);
   };
 
-  const CountUp = ({ end, duration = 2000, suffix = "" }) => {
-    const [count, setCount] = useState(0);
-    const countRef = useRef(null);
-    const [isVisible, setIsVisible] = useState(false);
-
-    useEffect(() => {
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting && !isVisible) {
-            setIsVisible(true);
-          }
-        },
-        { threshold: 0.5 }
-      );
-
-      if (countRef.current) {
-        observer.observe(countRef.current);
-      }
-
-      return () => {
-        if (countRef.current) {
-          observer.unobserve(countRef.current);
-        }
-      };
-    }, [isVisible]);
-
-    useEffect(() => {
-      if (!isVisible) return;
-
-      let startTime;
-      const animate = (currentTime) => {
-        if (!startTime) startTime = currentTime;
-        const progress = Math.min((currentTime - startTime) / duration, 1);
-        setCount(Math.floor(progress * end));
-        if (progress < 1) {
-          requestAnimationFrame(animate);
-        }
-      };
-      requestAnimationFrame(animate);
-    }, [isVisible, end, duration]);
-
-    return <span ref={countRef}>{count}{suffix}</span>;
-  };
 
   return (
     <div className="min-h-screen bg-background page-content overflow-x-hidden">
@@ -729,7 +733,7 @@ const Index = () => {
                 </span>
               </div>
               <p className="text-gray-400 mb-4 max-w-md">
-                Your trusted partner in international education. Helping students achieve their dreams of studying abroad since 2009.
+                Your trusted partner in international education. Helping students achieve their dreams of studying abroad since {STARTED_YEAR}.
               </p>
               <div className="flex gap-3">
                 <a href="https://www.instagram.com/slotpilot99/" target="_blank" rel="noopener noreferrer" title="Find us on Instagram">
@@ -768,7 +772,7 @@ const Index = () => {
           <div className="border-t border-gray-700 pt-8">
             <div className="flex flex-col md:flex-row justify-between items-center gap-4">
               <p className="text-gray-400 text-sm text-center md:text-left">
-                © 2024 SlotPilot Consultancy. All rights reserved. Empowering students worldwide.
+                © {currentYear()} SlotPilot Consultancy. All rights reserved. Empowering students worldwide.
               </p>
               <div className="flex items-center gap-2 text-sm text-gray-400">
                 <MapPinIcon className="w-4 h-4" />
