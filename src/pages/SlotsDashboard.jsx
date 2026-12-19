@@ -261,7 +261,7 @@ function WhatsAppPopup() {
         </p>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
           <a ref={joinRef} href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" onClick={markJoined}
-            className="inline-flex h-11 flex-1 items-center justify-center rounded-lg bg-[#1fa855] px-4 text-sm font-semibold text-white hover:bg-[#178a45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+            className="inline-flex h-11 items-center justify-center rounded-lg bg-[#1fa855] sm:flex-1 px-4 text-sm font-semibold text-white hover:bg-[#178a45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
             <Zap className="mr-1.5 h-4 w-4" fill="currentColor" strokeWidth={1.5} aria-hidden="true" />Join WhatsApp channel
           </a>
           <button type="button" onClick={later}
@@ -281,7 +281,7 @@ function WhatsAppBadge() {
       <style>{`
         @keyframes sp-wa-pop { 0% { transform: scale(0); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
         @keyframes sp-wa-nudge { 0%, 86%, 100% { transform: scale(1); } 90% { transform: scale(1.14); } 94% { transform: scale(.96); } }
-        @keyframes sp-wa-ring { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.9); opacity: 0; } }
+        @keyframes sp-wa-ring { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.6); opacity: 0; } }
         .sp-wa { animation: sp-wa-pop .45s cubic-bezier(.2,.9,.3,1.3) .6s both, sp-wa-nudge 5s ease-in-out 2s infinite; }
         .sp-wa-ring { animation: sp-wa-ring 2.5s ease-out 1.2s infinite; }
         @media (prefers-reduced-motion: reduce) { .sp-wa, .sp-wa-ring { animation: none; } .sp-wa-ring { display: none; } }
