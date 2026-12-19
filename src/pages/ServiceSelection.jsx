@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { GraduationCap, Plane, Building2, Globe, Users, TrendingUp, Award, Clock, Star, ArrowRight, Mail, MapPinIcon, ChevronLeft, ChevronRight, CheckCircle, Sun, Moon, Instagram, FileText } from 'lucide-react';
+import { STARTED_YEAR, yearsOfExperience, currentYear } from "@/lib/company";
 
 
 // constant Earth — realistic 3D rotating globe component (uses an equirectangular world-map image at /public/images/world-map.jpg)
@@ -64,6 +65,52 @@ const Earth = () => (
 /* NOTE: Place a suitable equirectangular world map image at: public/images/world-map.jpg
    Example: download an open-source equirectangular map and save it there so the globe texture looks realistic. */
 
+// Counts up once when it scrolls into view. Defined outside the page so it does not
+// restart every time the page re-renders (e.g. when the testimonials rotate).
+const CountUp = ({ end, duration = 2000, suffix = "" }) => {
+  const [count, setCount] = useState(0);
+  const countRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !isVisible) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.5 }
+    );
+
+    if (countRef.current) {
+      observer.observe(countRef.current);
+    }
+
+    return () => {
+      if (countRef.current) {
+        observer.unobserve(countRef.current);
+      }
+    };
+  }, [isVisible]);
+
+  useEffect(() => {
+    if (!isVisible) return;
+
+    let startTime;
+    const animate = (currentTime) => {
+      if (!startTime) startTime = currentTime;
+      const progress = Math.min((currentTime - startTime) / duration, 1);
+      setCount(Math.floor(progress * end));
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      }
+    };
+    requestAnimationFrame(animate);
+  }, [isVisible, end, duration]);
+
+  return <span ref={countRef}>{count}{suffix}</span>;
+};
+
 const ServiceSelection = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -104,7 +151,7 @@ const ServiceSelection = () => {
     { value: 15000, suffix: "+", label: "Visas Processed", icon: Globe },
     { value: 98, suffix: "%", label: "Success Rate", icon: TrendingUp },
     { value: 50, suffix: "+", label: "Countries Covered", icon: MapPinIcon },
-    { value: 20, suffix: "+", label: "Years Experience", icon: Award }
+    { value: yearsOfExperience(), suffix: "+", label: "Years Experience", icon: Award }
   ];
 
   const testimonials = [
@@ -208,49 +255,6 @@ const ServiceSelection = () => {
     setCurrentTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length);
   };
 
-  const CountUp = ({ end, duration = 2000, suffix = "" }) => {
-    const [count, setCount] = useState(0);
-    const countRef = useRef(null);
-    const [isVisible, setIsVisible] = useState(false);
-
-    useEffect(() => {
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting && !isVisible) {
-            setIsVisible(true);
-          }
-        },
-        { threshold: 0.5 }
-      );
-
-      if (countRef.current) {
-        observer.observe(countRef.current);
-      }
-
-      return () => {
-        if (countRef.current) {
-          observer.unobserve(countRef.current);
-        }
-      };
-    }, [isVisible]);
-
-    useEffect(() => {
-      if (!isVisible) return;
-
-      let startTime;
-      const animate = (currentTime) => {
-        if (!startTime) startTime = currentTime;
-        const progress = Math.min((currentTime - startTime) / duration, 1);
-        setCount(Math.floor(progress * end));
-        if (progress < 1) {
-          requestAnimationFrame(animate);
-        }
-      };
-      requestAnimationFrame(animate);
-    }, [isVisible, end, duration]);
-
-    return <span ref={countRef}>{count}{suffix}</span>;
-  };
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden flex flex-col overflow-x-hidden">
@@ -732,7 +736,7 @@ const ServiceSelection = () => {
                 </span>
               </div>
               <p className="text-primary-foreground/80 mb-4 max-w-md">
-                Your trusted partner in education and immigration. Helping clients achieve their global dreams since 2024.
+                Your trusted partner in education and immigration. Helping clients achieve their global dreams since {STARTED_YEAR}.
               </p>
               <div className="flex gap-3">
                 <a href="https://www.instagram.com/slotpilot99/" target="_blank" rel="noopener noreferrer" title="Find us on Instagram">
@@ -769,7 +773,7 @@ const ServiceSelection = () => {
           <div className="border-t border-background/20 pt-8">
             <div className="flex flex-col md:flex-row justify-between items-center gap-4">
               <p className="text-primary-foreground/80 text-sm text-center md:text-left">
-                © 2024 SlotPilot Consultancy. All rights reserved. Empowering dreams globally.
+                © {currentYear()} SlotPilot Consultancy. All rights reserved. Empowering dreams globally.
               </p>
               <div className="flex items-center gap-2 text-sm text-primary-foreground/80">
                 <MapPinIcon className="w-4 h-4" />
