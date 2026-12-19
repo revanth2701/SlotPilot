@@ -1,3 +1,4 @@
+import PageShell from "@/components/site/PageShell";
 import React, { useMemo, useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -144,7 +145,8 @@ const VisaStart = () => {
     "M -50 250 Q 50 150 150 250 T 350 250 C 450 250 450 50 350 50 C 250 50 250 250 550 250 L 1200 100";
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-sky-50 to-white dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-4 py-12 relative overflow-hidden transition-colors duration-500">
+    <PageShell footer={false}>
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gradient-to-br from-slate-50 via-sky-50 to-white dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-4 py-12 relative overflow-hidden transition-colors duration-500">
       {/* ── Inline Styles ─────────────────────────────────────────────── */}
       <style>{`
         @keyframes vs-fadeUp {
@@ -507,6 +509,7 @@ const VisaStart = () => {
         </AnimatePresence>
       </Card>
     </div>
+    </PageShell>
   );
 };
 

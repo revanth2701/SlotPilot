@@ -85,6 +85,20 @@ html.dark .ds160 {
 .ds160 .ds-step.current .ds-step-icon { background: var(--primary); border-color: transparent; color: #fff; }
 .ds160 .ds-trust { display: flex; gap: 8px; align-items: flex-start; margin: 12px 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--bg); color: var(--muted); font-size: 12px; line-height: 1.45; }
 .ds160 .ds-trust svg { flex: none; margin-top: 1px; color: var(--primary); }
+.ds160 .ds-help-link { display: flex; gap: 8px; align-items: flex-start; margin: 8px 10px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.45; text-decoration: none; word-break: break-word; }
+.ds160 .ds-help-link b { color: var(--primary); font-weight: 600; }
+.ds160 .ds-help-link svg { flex: none; margin-top: 1px; color: var(--primary); }
+.ds160 .ds-help-link:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--line)); }
+.ds160 .ds-print-btn { margin-left: auto; align-self: flex-start; }
+.ds160 .ds-print-head { display: none; }
+.ds160 .ds-consent { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); font-size: 14px; line-height: 1.5; cursor: pointer; }
+.ds160 .ds-consent.on { border-color: color-mix(in srgb, var(--primary) 45%, var(--line)); background: var(--primary-soft); }
+.ds160 .ds-consent input { position: absolute; opacity: 0; pointer-events: none; }
+.ds160 .ds-consent-box { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; color: transparent; background: var(--card); transition: all .15s; }
+.ds160 .ds-consent.on .ds-consent-box { background: var(--primary); border-color: var(--primary); color: #fff; }
+.ds160 .ds-consent input:focus-visible + .ds-consent-box { box-shadow: var(--ring); }
+.ds160 .ds-consent a { color: var(--primary); font-weight: 600; }
+.ds160 .ds-btn.primary[aria-disabled="true"] { opacity: .55; }
 .ds160 .ds-newapp { margin: 12px 10px 2px; background: none; border: 0; padding: 0; font-size: 12px; color: var(--muted); text-decoration: underline; }
 .ds160 .ds-mobile-steps { display: none; }
 
@@ -275,9 +289,18 @@ html.dark .ds160 {
 }
 
 @media print {
-  .ds160 { background: #fff; }
-  .ds160 .ds-steps, .ds160 .ds-actions, .ds160 .ds-top-right, .ds160 .ds-mobile-steps, .ds160 .ds-notice, .ds160 .ds-done-actions { display: none !important; }
-  .ds160 .ds-layout { grid-template-columns: 1fr; }
+  @page { margin: 14mm 12mm; }
+  .ds160 { background: #fff; color: #000; font-size: 11pt; }
+  .ds160 .ds-top, .ds160 .ds-steps, .ds160 .ds-actions, .ds160 .ds-mobile-steps, .ds160 .ds-notice, .ds160 .ds-done-actions,
+  .ds160 .ds-print-btn, .ds160 .ds-consent, .ds160 .ds-foot, .ds160 .ds-edit, .ds160 .ds-sec-icon, .ds160 .ds-modal { display: none !important; }
+  .ds160 .ds-layout { display: block; padding: 0; max-width: none; }
+  .ds160 .ds-card { border: 0; box-shadow: none; padding: 0; }
+  .ds160 .ds-sec { display: none; }
+  .ds160 .ds-print-head { display: block; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #0a3776; color: #333; font-size: 10pt; }
+  .ds160 .ds-print-title { font-size: 16pt; color: #0a3776; margin-bottom: 2px; }
+  .ds160 .ds-review { box-shadow: none; border-color: #ccd; margin-top: 10px; }
+  .ds160 .ds-review summary { break-after: avoid; }
   .ds160 .ds-review dl { display: block !important; }
-  .ds160 .ds-top { position: static; }
+  .ds160 .ds-row { break-inside: avoid; }
+  .ds160 .ds-badge { border: 1px solid currentColor; }
 }

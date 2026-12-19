@@ -8,10 +8,12 @@ import LoginSelection from "@/components/LoginSelection";
 import EmployerLoginRegister from "@/components/EmployerLoginRegister";
 import StudentDashboardNew from "@/components/StudentDashboardNew";
 
-import { GraduationCap, Globe, Users, CheckCircle, MapPin, TrendingUp, Award, Clock, Star, ArrowRight, Mail, MapPinIcon, ChevronLeft, ChevronRight, Home, Instagram } from "lucide-react";
+import { GraduationCap, Globe, Users, CheckCircle, MapPin, TrendingUp, Award, Clock, Star, ArrowRight, ChevronLeft, ChevronRight, Home } from "lucide-react";
 import heroImage from "@/assets/hero-education.jpg";
 import { motion, useInView } from "framer-motion";
-import { STARTED_YEAR, yearsOfExperience, currentYear, STUDENTS_PLACED } from "@/lib/company";
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
+import { STARTED_YEAR, yearsOfExperience, STUDENTS_PLACED } from "@/lib/company";
 
 // Counts up once when it scrolls into view. Defined outside the page so it does not
 // restart every time the page re-renders (e.g. when the testimonials rotate).
@@ -259,40 +261,13 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background page-content overflow-x-hidden">
-      <nav className="bg-card/80 backdrop-blur-sm border-b sticky top-0 z-50">
-        <div className="max-w-full sm:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative h-16 flex items-center justify-between">
-            <div className="flex items-center gap-2 min-w-[120px]">
-              <div className="sm:hidden text-lg font-extrabold text-primary">SlotPilot</div>
-            </div>
-
-            <div className="min-w-[120px] flex justify-end">
-              <Button
-                type="button"
-                onClick={goToStudentLogin}
-                className="font-semibold min-h-[44px]"
-              >
-                Student Login
-              </Button>
-            </div>
-
-            <div className="hidden sm:block sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 pointer-events-none text-center">
-              <div className="text-2xl font-extrabold tracking-tight leading-none">
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-amber-600 to-rose-500">
-                  SlotPilot
-                </span>
-              </div>
-              <div className="text-xs text-muted-foreground">Global Education & Visa Services</div>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <SiteHeader />
 
       <section className="relative min-h-[50vh] sm:min-h-[90vh] flex items-center overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-1000 ease-out"
           style={{
-            backgroundImage: `linear-gradient(135deg, rgba(37, 99, 235, 0.85), rgba(16, 185, 129, 0.75)), url(${heroImage})`,
+            backgroundImage: `linear-gradient(100deg, rgba(10, 47, 99, 0.94), rgba(10, 47, 99, 0.72)), url(${heroImage})`,
             transform: `translateY(${scrollY * 0.5}px)`
           }}
         />
@@ -308,7 +283,7 @@ const Index = () => {
 
             <h1 className="font-bold mb-4 sm:mb-6 leading-tight" style={{ fontSize: "clamp(2rem, 6vw, 4.5rem)" }}>
               Your Gateway to
-              <span className="block bg-gradient-to-r from-yellow-300 via-orange-300 to-rose-300 bg-clip-text text-transparent animate-pulse">
+              <span className="block text-amber-300">
                 Global Education
               </span>
             </h1>
@@ -327,7 +302,7 @@ const Index = () => {
         </div>
       </section>
 
-      <section className="py-16 sm:py-20 bg-gradient-to-br from-blue-600 to-teal-500 text-white relative overflow-hidden">
+      <section className="py-16 sm:py-20 bg-primary text-white relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl" />
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-yellow-300 rounded-full blur-3xl" />
@@ -363,7 +338,7 @@ const Index = () => {
               <Globe className="w-4 h-4 mr-2" />
               6 Countries, 1600+ Universities
             </Badge>
-            <h2 className="text-3xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-teal-500 bg-clip-text text-transparent">
+            <h2 className="text-3xl sm:text-5xl font-bold mb-4 text-primary dark:text-white">
               Study Destinations
             </h2>
             <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto">
@@ -458,7 +433,7 @@ const Index = () => {
         <CheckCircle className="w-4 h-4 mr-2" />
         Our Commitment
       </Badge>
-      <h2 className="text-3xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-teal-500 bg-clip-text text-transparent">
+      <h2 className="text-3xl sm:text-5xl font-bold mb-4 text-primary dark:text-white">
         Why Choose Us?
       </h2>
       <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto">
@@ -499,7 +474,7 @@ const Index = () => {
               className="group h-full flex flex-col shadow-card hover:shadow-2xl transition-all duration-500 text-center border-2 hover:border-blue-500 transform bg-card"
             >
               <CardHeader className="pb-4">
-                <div className="mx-auto mb-4 p-3 bg-gradient-to-br from-blue-600 to-teal-500 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <div className="mx-auto mb-4 p-3 bg-primary rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                   <FeatureIcon className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                 </div>
                 <CardTitle className="text-lg font-bold">{feature.title}</CardTitle>
@@ -524,7 +499,7 @@ const Index = () => {
               <Clock className="w-4 h-4 mr-2" />
               Your Success Roadmap
             </Badge>
-            <h2 className="text-3xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-teal-500 bg-clip-text text-transparent">
+            <h2 className="text-3xl sm:text-5xl font-bold mb-4 text-primary dark:text-white">
               Our Process
             </h2>
             <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto">
@@ -533,7 +508,7 @@ const Index = () => {
           </div>
 
           <div className="relative">
-            <div className="hidden lg:block absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-gradient-to-b from-blue-600 to-teal-500" />
+            <div className="hidden lg:block absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-primary" />
 
             <div className="space-y-12">
               {processSteps.map((step, index) => {
@@ -565,7 +540,7 @@ const Index = () => {
               <Star className="w-4 h-4 mr-2 fill-yellow-400 text-yellow-400" />
               Success Stories
             </Badge>
-            <h2 className="text-3xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-teal-500 bg-clip-text text-transparent">
+            <h2 className="text-3xl sm:text-5xl font-bold mb-4 text-primary dark:text-white">
               What Our Students Say
             </h2>
             <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto">
@@ -577,7 +552,7 @@ const Index = () => {
             <Card className="shadow-2xl border-2">
               <CardContent className="p-8 sm:p-12">
                 <div className="flex flex-col items-center text-center">
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white text-2xl font-bold mb-6">
+                  <div className="w-20 h-20 rounded-full bg-primary flex items-center justify-center text-white text-2xl font-bold mb-6">
                     {testimonials[currentTestimonial].image}
                   </div>
 
@@ -643,7 +618,7 @@ const Index = () => {
         <CheckCircle className="w-4 h-4 mr-2" />
         Got Questions?
       </Badge>
-      <h2 className="text-3xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-teal-500 bg-clip-text text-transparent">
+      <h2 className="text-3xl sm:text-5xl font-bold mb-4 text-primary dark:text-white">
         Frequently Asked Questions
       </h2>
       <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto">
@@ -685,11 +660,13 @@ const Index = () => {
     loop
     muted
     playsInline
-    preload="auto"
+    preload="metadata"
+    poster="/education-bg.jpg"
+    aria-hidden="true"
     className="absolute inset-0 w-full h-full object-cover z-0"
   >
-    {/* Ensure the filename here matches exactly what you put in the public folder */}
-    <source src="/bg-video.mp4" type="video/mp4" />
+    {/* 720p, 4.9 MB (was a 44 MB 4K file) */}
+    <source src="/education-bg.mp4" type="video/mp4" />
     Your browser does not support the video tag.
   </video>
 
@@ -718,70 +695,7 @@ const Index = () => {
 </section>
 
       {/* Footer */}
-      <footer className="bg-gradient-to-br from-gray-900 to-gray-800 text-white py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-            <div className="col-span-1 md:col-span-2">
-              <div className="flex items-center mb-4">
-                <span className="text-2xl font-black tracking-tight">
-                  <span className="bg-gradient-to-r from-blue-400 to-teal-400 bg-clip-text text-transparent">
-                    SLOT
-                  </span>
-                  <span className="bg-gradient-to-r from-teal-400 to-orange-400 bg-clip-text text-transparent">
-                    PILOT
-                  </span>
-                </span>
-              </div>
-              <p className="text-gray-400 mb-4 max-w-md">
-                Your trusted partner in international education. Helping students achieve their dreams of studying abroad since {STARTED_YEAR}.
-              </p>
-              <div className="flex gap-3">
-                <a href="https://www.instagram.com/slotpilot99/" target="_blank" rel="noopener noreferrer" title="Find us on Instagram">
-                  <Button size="icon" variant="outline" className="rounded-full bg-white/10 border-white/20 hover:bg-white hover:text-blue-600 hover:-translate-y-1 transition-all duration-300">
-                    <Instagram className="w-5 h-5" />
-                  </Button>
-                </a>
-                <a href="https://mail.google.com/mail/?view=cm&to=Info@slotpilot.in" target="_blank" rel="noopener noreferrer" title="Email us at Info@slotpilot.in">
-                  <Button size="icon" variant="outline" className="rounded-full bg-white/10 border-white/20 hover:bg-white hover:text-blue-600 hover:-translate-y-1 transition-all duration-300">
-                    <Mail className="w-5 h-5" />
-                  </Button>
-                </a>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="font-bold text-lg mb-4">Quick Links</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#study-destinations" className="hover:text-white transition-colors">Study Destinations</a></li>
-                <li><a href="#why-choose-us" className="hover:text-white transition-colors">Why Choose Us</a></li>
-                <li><a href="/journey" className="hover:text-white transition-colors">Schedule Consultation</a></li>
-                <li><a href="/colleges" className="hover:text-white transition-colors">Universities</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="font-bold text-lg mb-4">Support</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="/website-privacy" className="hover:text-white transition-colors">Privacy Policy</a></li>
-                <li><a href="/terms-of-service" className="hover:text-white transition-colors">Terms of Service</a></li>
-                <li><button onClick={scrollToCta} className="hover:text-white transition-colors text-left">Contact Us</button></li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-700 pt-8">
-            <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-              <p className="text-gray-400 text-sm text-center md:text-left">
-                © {currentYear()} SlotPilot Consultancy. All rights reserved. Empowering students worldwide.
-              </p>
-              <div className="flex items-center gap-2 text-sm text-gray-400">
-                <MapPinIcon className="w-4 h-4" />
-                <span>Serving students globally from our offices worldwide</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 };
@@ -819,7 +733,7 @@ const ProcessStepItem = ({ step, isEven, StepIcon, scrollDirection, globalScroll
           <Card className="shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
             <CardContent className="p-6">
               <div className="flex items-center gap-3 mb-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white font-bold">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold">
                   {step.step}
                 </div>
                 <h3 className="text-xl font-bold">{step.title}</h3>
@@ -829,7 +743,7 @@ const ProcessStepItem = ({ step, isEven, StepIcon, scrollDirection, globalScroll
           </Card>
         </div>
 
-        <div className="hidden lg:flex flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-blue-600 to-teal-500 items-center justify-center shadow-lg z-10">
+        <div className="hidden lg:flex flex-shrink-0 w-16 h-16 rounded-full bg-primary items-center justify-center shadow-lg z-10">
           <StepIcon className="w-8 h-8 text-white" />
         </div>
 

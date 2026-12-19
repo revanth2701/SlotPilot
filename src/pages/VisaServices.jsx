@@ -1,3 +1,5 @@
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
@@ -631,23 +633,7 @@ const VisaServices = () => {
         <div className="vs-orb vs-orb-3" />
         <div className="vs-orb vs-orb-4" />
 
-        {/* ── Header ── */}
-        <header className="vs-header sticky top-0 z-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="relative h-16 flex items-center justify-center">
-              <div className="text-center">
-                <div className="text-2xl font-extrabold tracking-tight leading-none">
-                  <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 dark:from-blue-400 dark:via-indigo-400 dark:to-violet-400">
-                    SlotPilot
-                  </span>
-                </div>
-                <div className="text-[10px] text-slate-500 font-medium uppercase tracking-widest">
-                  Global Education & Visa Services
-                </div>
-              </div>
-            </div>
-          </div>
-        </header>
+        <SiteHeader />
 
         {/* ── Main Content ── */}
         <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -682,7 +668,7 @@ const VisaServices = () => {
 
                 <h1 className="vs-hero-title text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 dark:text-white mb-4 leading-[1.1] tracking-tight">
                   Discover Your{" "}
-                  <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-violet-600 dark:from-blue-400 dark:via-cyan-400 dark:to-violet-400 bg-clip-text text-transparent vs-animated-gradient">
+                  <span className="text-primary dark:text-amber-300">
                     Destination
                   </span>
                 </h1>
@@ -1037,6 +1023,7 @@ const VisaServices = () => {
           )}
         </main>
       </div>
+      <SiteFooter />
     </div>
   );
 };

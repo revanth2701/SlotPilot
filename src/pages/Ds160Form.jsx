@@ -3,13 +3,18 @@ import { useNavigate } from "react-router-dom";
 import {
   User, Globe, Plane, Users, Landmark, Home, BookOpen, Contact, HeartHandshake, Heart, ScrollText,
   Briefcase, GraduationCap, Languages, ClipboardCheck, Bookmark, Check, Lock, ArrowLeft, ArrowRight, FileText,
+  Mail, Printer,
 } from "lucide-react";
 import { MONTHS, visibleSections } from "@/ds160/schema";
 import { validateSection, validateAll, reviewRows, cleanAnswers, shown, optionsOf, isEmpty } from "@/ds160/logic";
 import {
   newKey, startApplication, saveApplication, retrieveApplication, remembered, remember, forget, resumeLink,
 } from "@/ds160/api";
+import { CONTACT_EMAIL } from "@/lib/company";
 import "@/ds160/ds160.css";
+
+// Shown next to the Submit button; saved with the application when ticked.
+const CONSENT_TEXT = "I confirm that my answers are true and complete to the best of my knowledge, and I agree to SlotPilot using them to prepare my visa application, as described in the Privacy Policy.";
 
 const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0"));
 const cls = (...c) => c.filter(Boolean).join(" ");
@@ -41,7 +46,7 @@ const hasContent = (a) => Object.entries(a).some(([k, v]) => !k.endsWith("_NA") 
 // ---------------------------------------------------------------------------
 // One question
 // ---------------------------------------------------------------------------
-function Field({ field, scope, setValue, answers, item, path, errors }) {
+function Field({ field, scope, setValue, answers, item, path, errors, onCheck }) {
   if (field.type === "heading") {
     return (
       <div className="dsh">
@@ -52,7 +57,7 @@ function Field({ field, scope, setValue, answers, item, path, errors }) {
   }
   if (!shown(field, answers, item)) return null;
   if (field.type === "list") {
-    return <ListField field={field} scope={scope} setValue={setValue} answers={answers} path={path} errors={errors} />;
+    return <ListField field={field} scope={scope} setValue={setValue} answers={answers} path={path} errors={errors} onCheck={onCheck} />;
   }
 
   const id = "ds-" + path.replace(/\./g, "-");
@@ -120,7 +125,8 @@ function Field({ field, scope, setValue, answers, item, path, errors }) {
   }
 
   return (
-    <div className={cls("dsq", err && "is-err", done && !err && "is-done")} data-path={path}>
+    <div className={cls("dsq", err && "is-err", done && !err && "is-done")} data-path={path}
+      onBlur={(e) => { if (onCheck && !e.currentTarget.contains(e.relatedTarget)) onCheck(path); }}>
       <div className="dsq-head">
         <label className="dsq-label" id={id + "-l"} htmlFor={field.type === "yesno" ? undefined : id}>
           {field.label}
@@ -145,7 +151,7 @@ function Field({ field, scope, setValue, answers, item, path, errors }) {
   );
 }
 
-function ListField({ field, scope, setValue, answers, path, errors }) {
+function ListField({ field, scope, setValue, answers, path, errors, onCheck }) {
   const items = Array.isArray(scope[field.id]) && scope[field.id].length ? scope[field.id] : [{}];
   const update = (next) => setValue(field.id, next);
   return (
@@ -161,7 +167,7 @@ function ListField({ field, scope, setValue, answers, path, errors }) {
             )}
           </div>
           {field.fields.map((sub) => (
-            <Field key={sub.id} field={sub} scope={it} answers={answers} item={it} path={`${path}.${i}.${sub.id}`} errors={errors}
+            <Field key={sub.id} field={sub} scope={it} answers={answers} item={it} path={`${path}.${i}.${sub.id}`} errors={errors} onCheck={onCheck}
               setValue={(k, val) => update(items.map((x, j) => (j === i ? { ...x, [k]: val } : x)))} />
           ))}
         </div>
@@ -189,6 +195,8 @@ export default function Ds160Form() {
   const [linkOpen, setLinkOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const consentRef = useRef(null); // { agreed, at, text } once ticked and submitted
 
   const answersRef = useRef(answers);
   const appRef = useRef(null);
@@ -216,7 +224,8 @@ export default function Ds160Form() {
           if (cancelled) return;
           const a = { sNo: rec.s_no, key: src.key };
           appRef.current = a; setApp(a); remember(a);
-          const ans = rec.answers || {};
+          const { _consent, ...ans } = rec.answers || {};
+          if (_consent) { consentRef.current = _consent; setConsent(true); }
           answersRef.current = ans; setAnswers(ans);
           const vis = visibleSections(ans);
           const at = rec.current_section === "review" ? vis.length : Math.max(0, vis.findIndex((s) => s.id === rec.current_section));
@@ -250,7 +259,9 @@ export default function Ds160Form() {
         }
         const vis = visibleSections(ans);
         const at = atStep ?? stepRef.current;
-        await saveApplication({ ...appRef.current, answers: cleanAnswers(ans), section: at >= vis.length ? "review" : vis[at]?.id, status });
+        const toSave = cleanAnswers(ans);
+        if (consentRef.current) toSave._consent = consentRef.current;
+        await saveApplication({ ...appRef.current, answers: toSave, section: at >= vis.length ? "review" : vis[at]?.id, status });
         if (answersRef.current === ans) { dirty.current = false; setSaveState("saved"); } else setSaveState("unsaved");
         return true;
       } catch (e) {
@@ -285,6 +296,24 @@ export default function Ds160Form() {
     setErrors((errs) => (errs.length ? errs.filter((e) => e.path !== k && !e.path.startsWith(k + ".")) : errs));
   };
 
+  const checkOne = (path) => {
+    if (!section) return;
+    const found = validateSection(section, answersRef.current).filter((e) => e.path === path && e.kind !== "required");
+    setErrors((errs) => {
+      const rest = errs.filter((e) => e.path !== path || e.kind === "required");
+      return found.length || rest.length !== errs.length ? [...rest, ...found] : errs;
+    });
+  };
+
+  // Printing (Review page): open every section and print with the SlotPilot heading.
+  useEffect(() => {
+    const open = () => document.querySelectorAll(".ds160 details").forEach((d) => { d.dataset.wasOpen = d.open ? "1" : ""; d.open = true; });
+    const restore = () => document.querySelectorAll(".ds160 details").forEach((d) => { d.open = d.dataset.wasOpen === "1"; });
+    window.addEventListener("beforeprint", open);
+    window.addEventListener("afterprint", restore);
+    return () => { window.removeEventListener("beforeprint", open); window.removeEventListener("afterprint", restore); };
+  }, []);
+
   const scrollTop = () => requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
 
   const goTo = (i) => {
@@ -312,12 +341,18 @@ export default function Ds160Form() {
   };
 
   const finish = async () => {
+    if (!consent) {
+      setNotice({ kind: "error", text: "Please tick the confirmation box before submitting." });
+      document.querySelector(".ds-consent")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     const bad = validateAll(answers).filter((r) => r.errors.length);
     if (bad.length) {
       setNotice({ kind: "error", text: `A few pages still need answers: ${bad.map((b) => meta(b.section).short).join(", ")}. Tap Edit on those pages below.` });
       scrollTop();
       return;
     }
+    consentRef.current = { agreed: true, at: new Date().toISOString(), text: CONSENT_TEXT };
     dirty.current = true;
     if (await persist({ status: "completed", atStep: sections.length })) { setPhase("done"); scrollTop(); }
   };
@@ -376,7 +411,7 @@ export default function Ds160Form() {
             </div>
             <div className="ds-done-actions">
               <button type="button" className="ds-btn ghost" onClick={() => { setPhase("form"); setStep(sections.length); }}>Review answers</button>
-              <button type="button" className="ds-btn ghost" onClick={() => window.print()}>Print / Save PDF</button>
+              <button type="button" className="ds-btn ghost" onClick={() => { setPhase("form"); setStep(sections.length); setTimeout(() => window.print(), 400); }}>Print / Save PDF</button>
               <button type="button" className="ds-btn primary" onClick={() => navigate("/")}>Back to SlotPilot</button>
             </div>
           </div>
@@ -414,6 +449,9 @@ export default function Ds160Form() {
             </li>
           </ol>
           <div className="ds-trust"><Ico as={Lock} size={15} /><span>Your answers are sent securely and only SlotPilot staff can see them.</span></div>
+          <a className="ds-help-link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Help with my DS-160" + (app ? " (Ref. " + app.sNo + ")" : ""))}`}>
+            <Ico as={Mail} size={15} /><span>Need help? <b>{CONTACT_EMAIL}</b></span>
+          </a>
           <button type="button" className="ds-newapp" onClick={startOver}>Start a new application</button>
         </aside>
 
@@ -460,7 +498,7 @@ export default function Ds160Form() {
 
               <div className="ds-qs">
                 {section.fields.map((f, i) => (
-                  <Field key={f.id || "h" + i} field={f} scope={answers} setValue={setValue} answers={answers} path={f.id || "h" + i} errors={errors} />
+                  <Field key={f.id || "h" + i} field={f} scope={answers} setValue={setValue} answers={answers} path={f.id || "h" + i} errors={errors} onCheck={checkOne} />
                 ))}
               </div>
             </div>
@@ -468,6 +506,10 @@ export default function Ds160Form() {
 
           {onReview && (
             <div className="ds-card ds-enter">
+              <div className="ds-print-head" aria-hidden="true">
+                <div className="ds-print-title"><strong>SlotPilot</strong> · DS-160 answers</div>
+                Reference {app?.sNo ?? "—"} · {titleCase([answers.APP_GIVEN_NAME, answers.APP_SURNAME].filter(Boolean).join(" "))} · Printed {new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+              </div>
               <header className="ds-sec">
                 <div className="ds-sec-icon" aria-hidden><Ico as={ClipboardCheck} size={24} /></div>
                 <div>
@@ -475,6 +517,7 @@ export default function Ds160Form() {
                   <h1 className="ds-sec-title">Review your answers</h1>
                   <p className="ds-sec-intro">Please check every answer carefully. Use <b>Edit</b> to change a page, then press <b>Submit to SlotPilot</b>.</p>
                 </div>
+                <button type="button" className="ds-btn ghost small ds-print-btn" onClick={() => window.print()}><Ico as={Printer} size={15} />Print</button>
               </header>
               {validateAll(answers).map(({ section: s, errors: errs }) => (
                 <details key={s.id} className={cls("ds-review", errs.length && "bad")} open={errs.length > 0}>
@@ -503,6 +546,17 @@ export default function Ds160Form() {
             </div>
           )}
 
+          {onReview && (
+            <label className={cls("ds-consent", consent && "on")}>
+              <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); if (e.target.checked && notice?.kind === "error") setNotice(null); }} />
+              <span className="ds-consent-box" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
+              <span>
+                I confirm that my answers are true and complete to the best of my knowledge, and I agree to SlotPilot using them to prepare
+                my visa application, as described in the <a href="/website-privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+              </span>
+            </label>
+          )}
+
           <div className="ds-actions">
             <button type="button" className="ds-btn ghost" disabled={step === 0} onClick={() => goTo(step - 1)}><Ico as={ArrowLeft} size={17} />Back</button>
             <button type="button" className="ds-btn ghost ds-later" onClick={continueLater}>Save & continue later</button>
@@ -511,7 +565,7 @@ export default function Ds160Form() {
                 {step + 1 < total ? "Next" : "Review"} <Ico as={ArrowRight} size={17} />
               </button>
             ) : (
-              <button type="button" className="ds-btn primary" disabled={saveState === "saving"} onClick={finish}>Submit to SlotPilot</button>
+              <button type="button" className="ds-btn primary" disabled={saveState === "saving"} aria-disabled={!consent} onClick={finish}>Submit to SlotPilot</button>
             )}
           </div>
 

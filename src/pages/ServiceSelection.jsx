@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { GraduationCap, Plane, Building2, Globe, Users, TrendingUp, Award, Clock, Star, ArrowRight, Mail, MapPinIcon, ChevronLeft, ChevronRight, CheckCircle, Sun, Moon, Instagram, FileText } from 'lucide-react';
-import { STARTED_YEAR, yearsOfExperience, currentYear, VISAS_PROCESSED, fmt } from "@/lib/company";
+import { GraduationCap, Plane, Building2, Globe, Users, TrendingUp, Award, Clock, Star, ArrowRight, MapPinIcon, ChevronLeft, ChevronRight, CheckCircle, FileText } from 'lucide-react';
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
+import { STARTED_YEAR, yearsOfExperience, VISAS_PROCESSED, fmt } from "@/lib/company";
 
 
 // constant Earth — realistic 3D rotating globe component (uses an equirectangular world-map image at /public/images/world-map.jpg)
@@ -117,31 +119,6 @@ const ServiceSelection = () => {
   const [scrollY, setScrollY] = useState(0);
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
 
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    try {
-      const saved = localStorage.getItem("theme");
-      if (saved === "dark") return true;
-      if (saved === "light") return false;
-      return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ?? false;
-    } catch {
-      return false;
-    }
-  });
-
-  useEffect(() => {
-    try {
-      const root = document.documentElement;
-      if (isDarkMode) {
-        root.classList.add("dark");
-        localStorage.setItem("theme", "dark");
-      } else {
-        root.classList.remove("dark");
-        localStorage.setItem("theme", "light");
-      }
-    } catch {
-      // ignore
-    }
-  }, [isDarkMode]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
@@ -258,126 +235,43 @@ const ServiceSelection = () => {
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden flex flex-col overflow-x-hidden">
-      {/* Header */}
-      <header className="bg-card/80 backdrop-blur-sm border-b sticky top-0 z-50 transition-colors duration-500">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative h-16 flex items-center justify-between">
+      <SiteHeader />
 
-            {/* Left Column: Placeholder to maintain center alignment */}
-            <div className="hidden md:block md:w-56" />
+      {/* Hero */}
+      <section className="relative isolate overflow-hidden bg-[#0a2f63]">
+        {/* Light 720p loop (1.4 MB) with a still image; the still alone for people who prefer reduced motion */}
+        <video autoPlay loop muted playsInline preload="metadata" poster="/home-hero.jpg" aria-hidden="true"
+          className="absolute inset-0 -z-10 h-full w-full object-cover motion-reduce:hidden">
+          <source src="/home-hero.mp4" type="video/mp4" />
+        </video>
+        <img src="/home-hero.jpg" alt="" aria-hidden="true" className="absolute inset-0 -z-10 hidden h-full w-full object-cover motion-reduce:block" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0a2f63]/95 via-[#0a2f63]/80 to-[#0a2f63]/40" />
 
-            {/* Center Column: SlotPilot Logo */}
-            <div className="text-center flex-1">
-              <div className="text-2xl font-extrabold tracking-tight leading-none">
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-amber-600 to-rose-500">
-                  SlotPilot
-                </span>
-              </div>
-              <div className="text-[10px] sm:text-xs text-muted-foreground font-medium uppercase tracking-wider mt-1">
-                Global Education & Visa Services
-              </div>
-            </div>
-
-            {/* Right Column: Fill DS-160 + Theme Toggle */}
-            <div className="w-auto md:w-56 flex justify-end items-center gap-2 sm:gap-4">
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => navigate('/ds-160')}
-                className="rounded-full bg-gradient-to-r from-amber-600 to-rose-500 text-white hover:opacity-90 whitespace-nowrap min-h-[40px] px-3 sm:px-4"
-                title="Fill your DS-160 visa application form"
-              >
-                <FileText className="w-4 h-4 mr-1.5" />
-                <span className="hidden sm:inline">Fill&nbsp;</span>DS-160
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+          <div className="max-w-2xl text-white">
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium backdrop-blur">
+              <CheckCircle className="h-4 w-4 text-amber-300" aria-hidden="true" />
+              {fmt(VISAS_PROCESSED)}+ visas processed since {STARTED_YEAR}
+            </p>
+            <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+              Study abroad and visa guidance, done right
+            </h1>
+            <p className="mt-5 text-lg leading-relaxed text-white/85 sm:text-xl">
+              From choosing a university to filling your DS-160, SlotPilot&apos;s consultants guide you through every step.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button size="lg" onClick={() => navigate('/visa-start')} className="h-12 bg-amber-400 px-6 text-base font-semibold text-[#0a2f63] hover:bg-amber-300">
+                Get visa help <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
               </Button>
-              {/* Theme Switcher Button */}
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => setIsDarkMode((prev) => !prev)}
-                className="rounded-full hover:bg-accent transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center p-0"
-                aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-                title={isDarkMode ? "Light mode" : "Dark mode"}
-              >
-                {isDarkMode ? (
-                  <Sun className="h-[1.2rem] w-[1.2rem] text-amber-500 transition-all" />
-                ) : (
-                  <Moon className="h-[1.2rem] w-[1.2rem] text-slate-700 transition-all" />
-                )}
+              <Button size="lg" variant="outline" onClick={() => navigate('/higher-education')} className="h-12 border-white/40 bg-transparent px-6 text-base font-semibold text-white hover:bg-white hover:text-[#0a2f63]">
+                Study abroad
               </Button>
             </div>
-
+            <button type="button" onClick={() => navigate('/ds-160')} className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-white/80 underline-offset-4 hover:text-white hover:underline">
+              <FileText className="h-4 w-4" aria-hidden="true" /> Already applying? Fill your DS-160 online
+            </button>
           </div>
         </div>
-      </header>
-
-      {/* Hero Section */}
-
-      <section className="relative w-full min-h-[500px] flex items-center justify-center py-16 sm:py-24 overflow-hidden">
-
-        {/* 1. The Video Layer */}
-
-        <video
-
-          autoPlay
-
-          loop
-
-          muted
-
-          playsInline
-
-          preload="auto"
-
-          className="absolute inset-0 w-full h-full object-cover z-0"
-
-        >
-
-          {/* Ensure the filename here matches exactly what you put in the public folder */}
-
-          <source src="/main-bg-vdo.mp4" type="video/mp4" />
-
-          Your browser does not support the video tag.
-
-        </video>
-
-
-
-        {/* 2. The Dark Overlay (Crucial for text visibility) */}
-
-        <div className="absolute inset-0 bg-black/50 z-10" />
-
-
-
-        {/* 3. The Content Layer */}
-
-        <div className="relative z-20 max-w-6xl mx-auto px-4 text-center text-white">
-
-          <Badge className="mb-4 px-4 py-2 bg-white/10 backdrop-blur-md border-white/20 text-white">
-
-            <Star className="w-4 h-4 mr-2 fill-yellow-400 text-yellow-400" />
-
-            {fmt(VISAS_PROCESSED)}+ Visas Processed
-
-          </Badge>
-
-
-
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight">
-
-            Choose Your Perfect Service
-
-          </h2>
-
-          <p className="text-base sm:text-xl md:text-2xl mb-8 max-w-3xl mx-auto opacity-90">
-
-            From education to immigration, we provide comprehensive solutions for all your global aspirations
-
-          </p>
-
-        </div>
-
       </section>
 
       {/* Main Content */}
@@ -387,7 +281,7 @@ const ServiceSelection = () => {
             <Building2 className="w-4 h-4 mr-2 text-primary" />
             Our Services
           </Badge>
-          <h2 className="text-4xl sm:text-5xl font-extrabold mb-4 bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400 bg-clip-text text-transparent">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4 text-primary dark:text-white">
             Select Your Service
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -419,7 +313,7 @@ const ServiceSelection = () => {
               title: "Explore Communities",
               desc: "Connect with students and professionals, ask questions, and learn from experiences",
               icon: <Users className="w-8 h-8 text-primary-foreground" />,
-              items: ["Student Networks", "University Groups", "Accomodation", "Tips & Resources","Travel Companion"],
+              items: ["Student Networks", "University Groups", "Accommodation", "Tips & Resources","Travel Companion"],
               buttonText: "Explore Communities",
               buttonIcon: <Users className="w-5 h-5 mr-2" />,
               route: "/communities"
@@ -526,7 +420,7 @@ const ServiceSelection = () => {
 
             </Badge>
 
-            <h2 className="text-3xl sm:text-5xl font-bold mb-4 text-foreground supports-[background-clip:text]:bg-primary supports-[background-clip:text]:bg-clip-text supports-[background-clip:text]:text-transparent">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4 text-primary dark:text-white">
 
               Our Advantages
 
@@ -621,7 +515,7 @@ const ServiceSelection = () => {
               <Star className="w-4 h-4 mr-2 fill-primary text-primary" />
               Client Success Stories
             </Badge>
-            <h2 className="text-3xl sm:text-5xl font-bold mb-4 text-foreground supports-[background-clip:text]:bg-primary supports-[background-clip:text]:bg-clip-text supports-[background-clip:text]:text-transparent">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4 text-primary dark:text-white">
               What Our Clients Say
             </h2>
             <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto">
@@ -701,7 +595,7 @@ const ServiceSelection = () => {
               <CheckCircle className="w-4 h-4 mr-2" />
               Got Questions?
             </Badge>
-            <h2 className="text-3xl sm:text-5xl font-bold mb-4 text-foreground supports-[background-clip:text]:bg-primary supports-[background-clip:text]:bg-clip-text supports-[background-clip:text]:text-transparent">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4 text-primary dark:text-white">
               Frequently Asked Questions
             </h2>
             <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto">
@@ -724,65 +618,7 @@ const ServiceSelection = () => {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-gradient-primary text-primary-foreground py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-            <div className="col-span-1 md:col-span-2">
-              <div className="flex items-center mb-4">
-                <span className="text-2xl font-black tracking-tight">
-                  <span className="bg-background/10 backdrop-blur-md px-2 py-1 rounded-md">SLOT</span>
-                  <span className="bg-background/10 backdrop-blur-md px-2 py-1 rounded-md ml-1">PILOT</span>
-                </span>
-              </div>
-              <p className="text-primary-foreground/80 mb-4 max-w-md">
-                Your trusted partner in education and immigration. Helping clients achieve their global dreams since {STARTED_YEAR}.
-              </p>
-              <div className="flex gap-3">
-                <a href="https://www.instagram.com/slotpilot99/" target="_blank" rel="noopener noreferrer" title="Find us on Instagram">
-                  <Button size="icon" variant="outline" className="rounded-full bg-background/10 border-background/20 hover:bg-background hover:text-primary hover:-translate-y-1 min-w-[44px] min-h-[44px] flex items-center justify-center p-0 transition-all duration-300">
-                    <Instagram className="w-5 h-5" />
-                  </Button>
-                </a>
-                <a href="https://mail.google.com/mail/?view=cm&to=Info@slotpilot.in" target="_blank" rel="noopener noreferrer" title="Email us at Info@slotpilot.in">
-                  <Button size="icon" variant="outline" className="rounded-full bg-background/10 border-background/20 hover:bg-background hover:text-primary hover:-translate-y-1 min-w-[44px] min-h-[44px] flex items-center justify-center p-0 transition-all duration-300">
-                    <Mail className="w-5 h-5" />
-                  </Button>
-                </a>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="font-bold text-lg mb-4">Quick Links</h3>
-              <ul className="space-y-4 text-primary-foreground/80">
-                <li><button onClick={() => navigate('/higher-education')} className="hover:text-white transition-colors text-left flex items-center min-h-[44px]">Higher Education</button></li>
-                <li><button onClick={() => navigate('/visa-start')} className="hover:text-white transition-colors text-left flex items-center min-h-[44px]">Visa Services</button></li>
-                <li><a href="mailto:info@slotpilot.in" className="hover:text-white transition-colors flex items-center min-h-[44px]">Contact Us</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="font-bold text-lg mb-4">Support</h3>
-              <ul className="space-y-4 text-primary-foreground/80">
-                <li><button onClick={() => navigate('/website-privacy')} className="hover:text-white transition-colors text-left flex items-center min-h-[44px]">Privacy Policy</button></li>
-                <li><button onClick={() => navigate('/terms-of-service')} className="hover:text-white transition-colors text-left flex items-center min-h-[44px]">Terms of Service</button></li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="border-t border-background/20 pt-8">
-            <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-              <p className="text-primary-foreground/80 text-sm text-center md:text-left">
-                © {currentYear()} SlotPilot Consultancy. All rights reserved. Empowering dreams globally.
-              </p>
-              <div className="flex items-center gap-2 text-sm text-primary-foreground/80">
-                <MapPinIcon className="w-4 h-4" />
-                <span>Serving clients worldwide from our global offices</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
 
     </div>
   );

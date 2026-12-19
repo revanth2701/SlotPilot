@@ -1,8 +1,10 @@
+import PageShell from "@/components/site/PageShell";
 import sections from "./extensionPrivacyPolicy.json";
 
 export default function PrivacyPolicy() {
   return (
-    <main className="max-w-3xl mx-auto px-5 py-10 leading-relaxed">
+    <PageShell>
+    <main className="max-w-3xl mx-auto px-5 py-10 sm:py-14 leading-relaxed">
       <nav className="mb-8 flex gap-5 text-primary underline" aria-label="Privacy navigation">
         <a href="/">SlotPilot home</a>
         <a href="/website-privacy">Website services privacy policy</a>
@@ -14,5 +16,6 @@ export default function PrivacyPolicy() {
       })}
       <a className="text-primary underline" href="mailto:info@slotpilot.in">Contact SlotPilot</a>
     </main>
+    </PageShell>
   );
 }

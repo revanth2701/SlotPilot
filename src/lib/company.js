@@ -2,6 +2,10 @@
 export const STARTED_YEAR = 2021;      // started helping clients (registered as a company in 2024)
 export const REGISTERED_YEAR = 2024;
 
+// Contact details already published on the site.
+export const CONTACT_EMAIL = "info@slotpilot.in";
+export const INSTAGRAM_URL = "https://www.instagram.com/slotpilot99/";
+
 // Track record (confirmed by SlotPilot, December 2026).
 export const VISAS_PROCESSED = 10000;  // shown as 10,000+
 export const STUDENTS_PLACED = 100;    // students who got university admission, shown as 100+
