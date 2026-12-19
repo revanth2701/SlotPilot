@@ -24,6 +24,7 @@ import StudentDashboard from "./components/StudentDashboard";
 import StudentDashboardNew from "./components/StudentDashboardNew";
 import AdminDashboard from "./pages/AdminDashboard";
 import Ds160Form from "./pages/Ds160Form";
+import SlotsDashboard from "./pages/SlotsDashboard";
 import { ProtectedRoute, AdminRoute } from "@/components/ProtectedRoute";
 
 const queryClient = new QueryClient();
@@ -83,6 +84,7 @@ const App = () => (
           <Route path="/terms-of-service" element={<TermsOfService />} />
           <Route path="/colleges" element={<CollegesListPage />} />
           <Route path="/ds-160" element={<Ds160Form />} />
+          <Route path="/slots" element={<SlotsDashboard />} />
           <Route path="*" element={<NotFound />} />
           <Route path="/StudentLoginRegisterPage" element={<StudentLoginRegister />} />
           <Route path="/student-login" element={<StudentLoginRoute />} />
