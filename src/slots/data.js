@@ -164,20 +164,21 @@ export function buildTree(records, { sinceMs = null, sort = "newest" } = {}) {
   }).sort(byLatest("country"));
 }
 
-// Per city, the latest biometrics and interview availability: the slot date from the most recent
-// alert (if one alert listed several dates, the earliest of them). Only bookable rows count:
-// not ghost slots, not dates that have passed, not other kinds of alert.
-export function latestByCity(rows) {
+// Per city, the earliest bookable dates for biometrics and for interviews, soonest first
+// (sorted by slot date, not by alert time), up to `limit` dates each, every one with the time of
+// the most recent alert that showed it. Only bookable rows count: not ghost slots, not dates that
+// have passed, not other kinds of alert.
+export function earliestByCity(rows, limit = 5) {
   const byCity = new Map();
   for (const r of rows) {
     if (r.status !== "open") continue;
-    const e = byCity.get(r.city) || { city: r.city, biometrics: null, interview: null, lastSeen: 0 };
-    const seen = r.seen ?? 0, cur = e[r.appt];
-    if (!cur || seen > cur.seen || (seen === cur.seen && r.date < cur.date)) e[r.appt] = { date: r.date, seen };
-    e.lastSeen = Math.max(e.lastSeen, seen);
+    const e = byCity.get(r.city) || { city: r.city, biometrics: new Map(), interview: new Map() };
+    const seen = r.seen ?? 0, dates = e[r.appt], cur = dates.get(r.date);
+    if (!cur || seen > cur.seen) dates.set(r.date, { date: r.date, seen });
     byCity.set(r.city, e);
   }
-  return [...byCity.values()].sort((a, b) => (a.city === NOT_SET) - (b.city === NOT_SET) || b.lastSeen - a.lastSeen || a.city.localeCompare(b.city));
+  const pick = (m) => [...m.values()].sort((a, b) => a.date - b.date).slice(0, limit);
+  return [...byCity.values()].map((e) => ({ city: e.city, biometrics: pick(e.biometrics), interview: pick(e.interview) }));
 }
 
 // ---- display -------------------------------------------------------------------

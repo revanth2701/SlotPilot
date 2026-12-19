@@ -4,7 +4,7 @@ import PageShell from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { WHATSAPP_CHANNEL_URL } from "@/lib/company";
 import { REFRESH_EVERY_MS, REFRESH_ON_RETURN_MS, OFFICIAL_BOOKING_URL } from "@/slots/config";
-import { fetchSlots, SlotsNotConnected, buildTree, latestByCity, NOT_SET, fmtDay, fmtSeen, ago } from "@/slots/data";
+import { fetchSlots, SlotsNotConnected, buildTree, earliestByCity, NOT_SET, fmtDay, fmtSeen, ago } from "@/slots/data";
 
 // One page, all from the "Alerts" tab of the slots sheet:
 //   country names at the top → click one to scroll to that country's section below,
@@ -349,7 +349,7 @@ const APPT = {
 };
 
 function VisaTable({ v }) {
-  const cities = useMemo(() => latestByCity(v.centres.flatMap((c) => c.rows)), [v]);
+  const cities = useMemo(() => earliestByCity(v.centres.flatMap((c) => c.rows), 5), [v]);
   return (
     <div aria-label={visaName(v.visa)} role="group" className="overflow-hidden rounded-2xl border bg-card shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3.5">
@@ -364,28 +364,39 @@ function VisaTable({ v }) {
   );
 }
 
-// One coloured box: Biometrics (VAC) or Interview, listing each city's latest date, newest alert first.
+// One coloured box: Biometrics (VAC) or Interview. For each city: its earliest date first,
+// then the next earliest (up to 5 in all), each with the time of its alert. Cities with the
+// soonest date come first.
 function ApptPanel({ kind, cities }) {
   const a = APPT[kind];
-  const list = cities.filter((c) => c[kind]).sort((x, y) => (y[kind].seen || 0) - (x[kind].seen || 0) || x.city.localeCompare(y.city));
+  const list = cities.filter((c) => c[kind].length).sort((x, y) => x[kind][0].date - y[kind][0].date || x.city.localeCompare(y.city));
   return (
     <section aria-label={a.title} className={`overflow-hidden rounded-xl border ${a.box}`}>
       <div className={`flex items-center gap-2 px-4 py-2.5 ${a.head}`}>
         <a.Icon className="h-5 w-5 flex-none" aria-hidden="true" />
         <h4 className="font-semibold">{a.title}</h4>
-        <span className="ml-auto text-xs opacity-90">latest availability</span>
+        <span className="ml-auto text-xs opacity-90">earliest availability</span>
       </div>
       {list.length === 0 ? (
         <p className="px-4 py-5 text-sm text-muted-foreground">No {kind === "biometrics" ? "biometrics" : "interview"} dates right now.</p>
       ) : (
         <ul className="divide-y">
           {list.map((c) => (
-            <li key={c.city} className="flex items-start justify-between gap-3 px-4 py-3">
-              <span className="flex items-center gap-1.5 font-medium text-foreground"><MapPin className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />{c.city}</span>
-              <span className="text-right">
-                <span className="block font-semibold tabular-nums text-foreground">{fmtDay(c[kind].date)}</span>
-                {c[kind].seen ? <span className="block text-xs text-muted-foreground">Alert {fmtSeen(c[kind].seen)}</span> : null}
-              </span>
+            <li key={c.city} className="px-4 py-3">
+              <p className="flex items-center gap-1.5 font-semibold text-foreground">
+                <MapPin className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />{c.city}
+              </p>
+              <ol className="mt-2 space-y-1.5" aria-label={`${a.title} dates in ${c.city}, earliest first`}>
+                {c[kind].map((d, i) => (
+                  <li key={d.date} className={`flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg px-3 ${i === 0 ? "bg-emerald-50 py-2 dark:bg-emerald-500/10" : "py-1"}`}>
+                    <span className="flex items-center gap-2">
+                      <span className={`tabular-nums ${i === 0 ? "text-base font-bold text-foreground" : "text-sm font-medium text-foreground"}`}>{fmtDay(d.date)}</span>
+                      {i === 0 && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white">Earliest</span>}
+                    </span>
+                    {d.seen ? <span className="text-xs text-muted-foreground">Alert {fmtSeen(d.seen)}</span> : null}
+                  </li>
+                ))}
+              </ol>
             </li>
           ))}
         </ul>
