@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { GraduationCap, Plane, Building2, Globe, Users, TrendingUp, Award, Clock, Star, ArrowRight, Mail, MapPinIcon, ChevronLeft, ChevronRight, CheckCircle, Sun, Moon, Instagram, FileText } from 'lucide-react';
-import { STARTED_YEAR, yearsOfExperience, currentYear } from "@/lib/company";
+import { STARTED_YEAR, yearsOfExperience, currentYear, VISAS_PROCESSED, fmt } from "@/lib/company";
 
 
 // constant Earth — realistic 3D rotating globe component (uses an equirectangular world-map image at /public/images/world-map.jpg)
@@ -108,7 +108,7 @@ const CountUp = ({ end, duration = 2000, suffix = "" }) => {
     requestAnimationFrame(animate);
   }, [isVisible, end, duration]);
 
-  return <span ref={countRef}>{count}{suffix}</span>;
+  return <span ref={countRef}>{count.toLocaleString("en-IN")}{suffix}</span>;
 };
 
 const ServiceSelection = () => {
@@ -148,7 +148,7 @@ const ServiceSelection = () => {
   }, [location.key]);
 
   const statistics = [
-    { value: 15000, suffix: "+", label: "Visas Processed", icon: Globe },
+    { value: VISAS_PROCESSED, suffix: "+", label: "Visas Processed", icon: Globe },
     { value: 98, suffix: "%", label: "Success Rate", icon: TrendingUp },
     { value: 50, suffix: "+", label: "Countries Covered", icon: MapPinIcon },
     { value: yearsOfExperience(), suffix: "+", label: "Years Experience", icon: Award }
@@ -358,7 +358,7 @@ const ServiceSelection = () => {
 
             <Star className="w-4 h-4 mr-2 fill-yellow-400 text-yellow-400" />
 
-            Trusted by 15,000+ Clients Worldwide
+            {fmt(VISAS_PROCESSED)}+ Visas Processed
 
           </Badge>
 

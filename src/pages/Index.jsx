@@ -11,7 +11,7 @@ import StudentDashboardNew from "@/components/StudentDashboardNew";
 import { GraduationCap, Globe, Users, CheckCircle, MapPin, TrendingUp, Award, Clock, Star, ArrowRight, Mail, MapPinIcon, ChevronLeft, ChevronRight, Home, Instagram } from "lucide-react";
 import heroImage from "@/assets/hero-education.jpg";
 import { motion, useInView } from "framer-motion";
-import { STARTED_YEAR, yearsOfExperience, currentYear } from "@/lib/company";
+import { STARTED_YEAR, yearsOfExperience, currentYear, STUDENTS_PLACED } from "@/lib/company";
 
 // Counts up once when it scrolls into view. Defined outside the page so it does not
 // restart every time the page re-renders (e.g. when the testimonials rotate).
@@ -56,7 +56,7 @@ const CountUp = ({ end, duration = 2000, suffix = "" }) => {
     requestAnimationFrame(animate);
   }, [isVisible, end, duration]);
 
-  return <span ref={countRef}>{count}{suffix}</span>;
+  return <span ref={countRef}>{count.toLocaleString("en-IN")}{suffix}</span>;
 };
 
 const Index = () => {
@@ -80,11 +80,11 @@ const Index = () => {
     { icon: Users, title: "Expert Guidance", description: `Dedicated consultants guiding students abroad since ${STARTED_YEAR}` },
     { icon: Globe, title: "Global Network", description: "Partnerships with top universities across 6 countries for diverse opportunities" },
     { icon: CheckCircle, title: "End-to-End Support", description: "From application to visa processing, we handle every step of your journey" },
-    { icon: GraduationCap, title: "Success Stories", description: "95% acceptance rate with over 5000+ students placed in top universities" }
+    { icon: GraduationCap, title: "Success Stories", description: `95% acceptance rate with ${STUDENTS_PLACED}+ students placed in universities` }
   ];
 
   const statistics = [
-    { value: 5000, suffix: "+", label: "Students Placed", icon: Users },
+    { value: STUDENTS_PLACED, suffix: "+", label: "Students Placed", icon: Users },
     { value: 95, suffix: "%", label: "Success Rate", icon: TrendingUp },
     { value: 1600, suffix: "+", label: "Partner Universities", icon: Globe },
     { value: yearsOfExperience(), suffix: "+", label: "Years Experience", icon: Award }
@@ -141,7 +141,7 @@ const Index = () => {
     },
     {
       question: "What is your success rate?",
-      answer: `We maintain a 95% success rate with over 5000+ students successfully placed in top universities worldwide since ${STARTED_YEAR}.`
+      answer: `We maintain a 95% success rate, with ${STUDENTS_PLACED}+ students placed in universities worldwide since ${STARTED_YEAR}.`
     },
     {
       question: "Which countries do you cover?",
@@ -303,7 +303,7 @@ const Index = () => {
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-1000">
             <Badge className="mb-4 text-xs sm:text-sm px-4 py-2 bg-white/20 backdrop-blur-md border-white/30">
               <Star className="w-3 h-3 sm:w-4 sm:h-4 mr-2 fill-yellow-400 text-yellow-400" />
-              Trusted by 5000+ Students Worldwide
+              {STUDENTS_PLACED}+ Students Placed in Universities
             </Badge>
 
             <h1 className="font-bold mb-4 sm:mb-6 leading-tight" style={{ fontSize: "clamp(2rem, 6vw, 4.5rem)" }}>

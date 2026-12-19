@@ -2,6 +2,11 @@
 export const STARTED_YEAR = 2021;      // started helping clients (registered as a company in 2024)
 export const REGISTERED_YEAR = 2024;
 
+// Track record (confirmed by SlotPilot, December 2026).
+export const VISAS_PROCESSED = 10000;  // shown as 10,000+
+export const STUDENTS_PLACED = 100;    // students who got university admission, shown as 100+
+export const fmt = (n) => n.toLocaleString("en-IN");
+
 // Full years since we started, e.g. 5 in 2026.
 export const yearsOfExperience = () => new Date().getFullYear() - STARTED_YEAR;
 export const currentYear = () => new Date().getFullYear();
