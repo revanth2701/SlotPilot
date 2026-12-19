@@ -5,6 +5,7 @@ export const REGISTERED_YEAR = 2024;
 // Contact details already published on the site.
 export const CONTACT_EMAIL = "info@slotpilot.in";
 export const INSTAGRAM_URL = "https://www.instagram.com/slotpilot99/";
+export const WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029VbERhZbAjPXJm8EKGP2n"; // free slot alerts channel
 
 // Track record (confirmed by SlotPilot, December 2026).
 export const VISAS_PROCESSED = 10000;  // shown as 10,000+
