@@ -215,7 +215,20 @@ function VisaSection({ v }) {
           {v.earliestOpen && <> · soonest <span className="font-medium text-foreground">{fmtDay(v.earliestOpen)}</span></>}
         </p>
       </div>
-      <div className="overflow-x-auto">
+      {/* phones: one stacked row per date */}
+      <ul className="divide-y sm:hidden">
+        {shown.map((r) => (
+          <li key={r.id} className={`flex items-start justify-between gap-3 px-4 py-3 ${r.status === "open" ? "" : "text-muted-foreground"}`}>
+            <div className="min-w-0">
+              <p className="font-semibold tabular-nums text-foreground">{r.date != null ? fmtDay(r.date) : r.dateText || "No date"}</p>
+              <p className="mt-0.5 flex items-center gap-1 text-sm"><MapPin className="h-3.5 w-3.5 flex-none" aria-hidden="true" />{r.vac}{r.date != null && <> · {away(r.date)}</>}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">Alert received {r.seen ? fmtSeen(r.seen) : "—"}{r.status === "other" && r.kind ? ` · ${r.kind}` : ""}</p>
+            </div>
+            <span className={`mt-0.5 inline-flex flex-none whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto sm:block">
         <table className="w-full min-w-[620px] text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
@@ -231,10 +244,10 @@ function VisaSection({ v }) {
             {shown.map((r) => (
               <tr key={r.id} className={r.status === "open" ? "" : "text-muted-foreground"}>
                 <td className="whitespace-nowrap px-5 py-2.5">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-foreground"><MapPin className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />{r.vac}</span>
+                  <span className="inline-flex items-center gap-1.5 font-medium text-foreground"><MapPin className="h-3.5 w-3.5 flex-none text-muted-foreground" aria-hidden="true" />{r.vac}</span>
                 </td>
                 <td className="whitespace-nowrap px-3 py-2.5 font-medium tabular-nums text-foreground">{r.date != null ? fmtDay(r.date) : r.dateText || "—"}</td>
-                <td className="px-3 py-2.5"><span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span></td>
+                <td className="px-3 py-2.5"><span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span></td>
                 <td className="whitespace-nowrap px-3 py-2.5 tabular-nums">{r.date != null ? away(r.date) : "—"}</td>
                 <td className="whitespace-nowrap px-3 py-2.5 tabular-nums">{r.seen ? fmtSeen(r.seen) : "—"}</td>
                 {showKind && <td className="px-3 py-2.5">{r.kind || "—"}</td>}
