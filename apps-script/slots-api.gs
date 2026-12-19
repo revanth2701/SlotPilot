@@ -2,7 +2,7 @@
  * SlotPilot — slots feed for the website (Google Apps Script web app).
  *
  * The spreadsheet stays private. This script runs as you and returns ONLY the
- * columns listed in COLUMNS below, as JSON, to slotpilot.in/slots.
+ * "Alerts" tab, and only the columns listed in COLUMNS below, as JSON, to slotpilot.in/slots.
  *
  * Set up once (about 5 minutes):
  *   1. Open the slots spreadsheet → Extensions → Apps Script.
@@ -15,8 +15,8 @@
  * That keeps the same URL, so the website doesn't need changing.
  */
 
-// Name of the tab with the slot alerts. Leave "" to use the first tab.
-const SHEET_NAME = "";
+// The ONLY tab the website reads. Every other tab in the spreadsheet is ignored.
+const SHEET_NAME = "Alerts";
 
 // The only columns the website receives (matched by header text, any letter case).
 // Anything else in the sheet is never sent.
@@ -46,7 +46,7 @@ function doGet() {
 
 function readSlots_() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = SHEET_NAME ? book.getSheetByName(SHEET_NAME) : book.getSheets()[0];
+  const sheet = book.getSheetByName(SHEET_NAME); // never falls back to another tab
   if (!sheet) throw new Error('No tab named "' + SHEET_NAME + '"');
 
   // Display values = exactly what you see in the sheet (e.g. "2026-12-12 10:05"),

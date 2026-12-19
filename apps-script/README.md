@@ -3,14 +3,15 @@
 `slots-api.gs` connects the private slot-alerts Google Sheet to the website's **Recent Slots Availability** page (`/slots`).
 
 - The spreadsheet stays private. The script runs as the sheet's owner.
-- The website receives only the 12 slot columns named in the script's `COLUMNS` list. Any other column or tab never leaves the sheet.
+- It reads only the **Alerts** tab (`SHEET_NAME`), and never falls back to another tab.
+- The website receives only the 12 slot columns named in the script's `COLUMNS` list. Other tabs and columns never leave the sheet.
 - Copies are kept for 60 seconds, so many visitors at once read the sheet at most about once a minute.
 
 ## Set up (once, about 5 minutes)
 
 1. Open the slots spreadsheet, then **Extensions → Apps Script**.
 2. Delete the sample code, paste all of `slots-api.gs`, and click **Save**.
-   - If the slot alerts aren't on the first tab, put the tab's name in `SHEET_NAME`.
+   - The script reads the tab named **Alerts**. If that tab is ever renamed, change `SHEET_NAME` to match.
 3. Click **Deploy → New deployment**, click the gear icon and choose **Web app**:
    - **Execute as:** Me
    - **Who has access:** Anyone
