@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, CalendarDays, AlertCircle, Info, ChevronDown, ArrowUp, Zap } from "lucide-react";
+import { MapPin, CalendarDays, AlertCircle, Info, ChevronDown, ArrowUp, Zap, Fingerprint, Landmark } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { WHATSAPP_CHANNEL_URL } from "@/lib/company";
@@ -107,8 +107,16 @@ export default function SlotsDashboard() {
                 <WhatsAppBadge />
               </div>
               <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-                The latest US visa interview dates our alerts have found. Tap a country to jump to its visa categories and dates.
+                The latest US visa appointment dates our alerts have found. Tap a country to jump to its visa categories and dates.
               </p>
+              <ul aria-label="Two kinds of appointment" className="mt-4 flex flex-wrap gap-2 text-sm">
+                {Object.values(APPT).map((a) => (
+                  <li key={a.title} className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 ${a.chip}`}>
+                    <a.Icon className="h-4 w-4 flex-none" aria-hidden="true" />
+                    <span><span className="font-semibold">{a.title}</span> · {a.short}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 
@@ -322,6 +330,24 @@ function CountrySection({ c, onTop }) {
   );
 }
 
+// The two kinds of appointment, each with its own colour, icon and words, so they never mix.
+const APPT = {
+  biometrics: {
+    title: "Biometrics (VAC)", short: "fingerprints and photo at the Visa Application Centre",
+    Icon: Fingerprint,
+    chip: "border-violet-200 bg-violet-50 text-violet-900 dark:border-violet-400/30 dark:bg-violet-400/10 dark:text-violet-100",
+    head: "bg-violet-600 text-white dark:bg-violet-500/80",
+    box: "border-violet-200 dark:border-violet-400/30",
+  },
+  interview: {
+    title: "Interview", short: "visa interview at the US Embassy or Consulate",
+    Icon: Landmark,
+    chip: "border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-100",
+    head: "bg-sky-700 text-white dark:bg-sky-600/80",
+    box: "border-sky-200 dark:border-sky-400/30",
+  },
+};
+
 function VisaTable({ v }) {
   const cities = useMemo(() => latestByCity(v.centres.flatMap((c) => c.rows)), [v]);
   return (
@@ -330,58 +356,41 @@ function VisaTable({ v }) {
         <h3 className="text-lg font-semibold text-foreground">{visaName(v.visa)}</h3>
         <p className="text-sm text-muted-foreground">{v.lastSeen ? `latest alert ${ago(v.lastSeen)}` : ""}</p>
       </div>
-      {cities.length === 0 ? (
-        <p className="px-5 py-6 text-sm text-muted-foreground">No bookable dates right now. New dates appear here as soon as our alerts find them.</p>
-      ) : (
-        <>
-          {/* phones: one stacked block per city */}
-          <ul className="divide-y sm:hidden">
-            {cities.map((c) => (
-              <li key={c.city} className="px-4 py-3">
-                <p className="flex items-center gap-1 font-semibold text-foreground"><MapPin className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />{c.city}</p>
-                <dl className="mt-2 grid grid-cols-2 gap-3 text-sm">
-                  <div><dt className="text-xs text-muted-foreground">Biometrics latest availability</dt><dd><Avail a={c.biometrics} /></dd></div>
-                  <div><dt className="text-xs text-muted-foreground">Interview latest availability</dt><dd><Avail a={c.interview} /></dd></div>
-                </dl>
-              </li>
-            ))}
-          </ul>
-          <div className="hidden overflow-x-auto sm:block">
-            <table className="w-full min-w-[520px] text-sm">
-              <thead className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th scope="col" className="px-5 py-2.5 font-semibold">Visa centre</th>
-                  <th scope="col" className="px-3 py-2.5 font-semibold">Biometrics latest availability</th>
-                  <th scope="col" className="px-3 py-2.5 font-semibold">Interview latest availability</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {cities.map((c) => (
-                  <tr key={c.city}>
-                    <td className="whitespace-nowrap px-5 py-3 align-top">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-foreground"><MapPin className="h-3.5 w-3.5 flex-none text-muted-foreground" aria-hidden="true" />{c.city}</span>
-                    </td>
-                    <td className="px-3 py-3 align-top"><Avail a={c.biometrics} /></td>
-                    <td className="px-3 py-3 align-top"><Avail a={c.interview} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
+      <div className="grid gap-4 p-4 md:grid-cols-2">
+        <ApptPanel kind="biometrics" cities={cities} />
+        <ApptPanel kind="interview" cities={cities} />
+      </div>
     </div>
   );
 }
 
-// a date with the time its alert came in, or a dash when there's none
-function Avail({ a }) {
-  if (!a) return <span className="text-muted-foreground" aria-label="No date yet">—</span>;
+// One coloured box: Biometrics (VAC) or Interview, listing each city's latest date, newest alert first.
+function ApptPanel({ kind, cities }) {
+  const a = APPT[kind];
+  const list = cities.filter((c) => c[kind]).sort((x, y) => (y[kind].seen || 0) - (x[kind].seen || 0) || x.city.localeCompare(y.city));
   return (
-    <span className="block">
-      <span className="block font-semibold tabular-nums text-foreground">{fmtDay(a.date)}</span>
-      {a.seen ? <span className="block text-xs text-muted-foreground">Alert {fmtSeen(a.seen)}</span> : null}
-    </span>
+    <section aria-label={a.title} className={`overflow-hidden rounded-xl border ${a.box}`}>
+      <div className={`flex items-center gap-2 px-4 py-2.5 ${a.head}`}>
+        <a.Icon className="h-5 w-5 flex-none" aria-hidden="true" />
+        <h4 className="font-semibold">{a.title}</h4>
+        <span className="ml-auto text-xs opacity-90">latest availability</span>
+      </div>
+      {list.length === 0 ? (
+        <p className="px-4 py-5 text-sm text-muted-foreground">No {kind === "biometrics" ? "biometrics" : "interview"} dates right now.</p>
+      ) : (
+        <ul className="divide-y">
+          {list.map((c) => (
+            <li key={c.city} className="flex items-start justify-between gap-3 px-4 py-3">
+              <span className="flex items-center gap-1.5 font-medium text-foreground"><MapPin className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />{c.city}</span>
+              <span className="text-right">
+                <span className="block font-semibold tabular-nums text-foreground">{fmtDay(c[kind].date)}</span>
+                {c[kind].seen ? <span className="block text-xs text-muted-foreground">Alert {fmtSeen(c[kind].seen)}</span> : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
