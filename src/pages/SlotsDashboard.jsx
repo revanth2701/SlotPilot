@@ -5,7 +5,7 @@ import PageShell from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { CONTACT_EMAIL } from "@/lib/company";
 import { REFRESH_EVERY_MS } from "@/slots/config";
-import { fetchSlots, buildTree, NOT_SET, fmtDay, fmtSeen, daysFromToday, ago } from "@/slots/data";
+import { fetchSlots, SlotsNotConnected, buildTree, NOT_SET, fmtDay, fmtSeen, daysFromToday, ago } from "@/slots/data";
 
 // Everything comes from the one Google Sheet, in three steps (each with its own address, so Back and shared links work):
 //   /slots                         → every country in the sheet
@@ -54,7 +54,7 @@ export default function SlotsDashboard() {
       const r = await fetchSlots({ signal: c.signal });
       setRecords(r); setError(""); setLoadedAt(Date.now());
     } catch (e) {
-      if (e.name !== "AbortError") setError(e.message || "Couldn't load the slots.");
+      if (e.name !== "AbortError") setError(e instanceof SlotsNotConnected ? "soon" : e.message || "Couldn't load the slots.");
     } finally {
       if (ctrl.current === c) setLoading(false);
     }
@@ -133,7 +133,15 @@ export default function SlotsDashboard() {
           </ol>
         </nav>
 
-        {error && (
+        {error === "soon" && (
+          <div className="mb-6 rounded-2xl border border-dashed bg-card px-6 py-14 text-center">
+            <CalendarDays className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
+            <p className="mt-3 font-semibold text-foreground">Slot dates will appear here soon</p>
+            <p className="mt-1 text-sm text-muted-foreground">We're connecting our slot alerts to this page. Please check back shortly.</p>
+          </div>
+        )}
+
+        {error && error !== "soon" && (
           <div role="alert" className="mb-6 flex flex-wrap items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
             <AlertCircle className="mt-0.5 h-5 w-5 flex-none text-destructive" aria-hidden="true" />
             <div className="flex-1">

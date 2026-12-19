@@ -1,5 +1,5 @@
 // Reads the slot-alerts sheet (CSV) and turns it into country → visa type → visa centre → slot dates.
-import { slotsCsvUrl } from "./config";
+import { SLOTS_API_URL } from "./config";
 
 const IST = "+05:30";
 const DAY = 86400000;
@@ -99,12 +99,23 @@ export function rowsToRecords(rows, { now = Date.now() } = {}) {
   });
 }
 
+export class SlotsNotConnected extends Error {}
+
+// The feed is JSON from the Apps Script: { headers: [...], rows: [[...], ...], updatedAt } or { error }.
+export function feedToRecords(feed, opts) {
+  if (!feed || feed.error) throw new Error(feed?.error || "The slots feed is empty.");
+  if (!Array.isArray(feed.headers) || !Array.isArray(feed.rows)) throw new Error("The slots feed isn't in the expected format.");
+  return rowsToRecords([feed.headers, ...feed.rows.map((r) => r.map((v) => (v == null ? "" : String(v))))], opts);
+}
+
 export async function fetchSlots({ signal } = {}) {
-  const res = await fetch(slotsCsvUrl(), { signal, cache: "no-store" });
-  if (!res.ok) throw new Error(`The slots sheet answered ${res.status}.`);
+  if (!SLOTS_API_URL) throw new SlotsNotConnected("The slots feed isn't connected yet.");
+  const res = await fetch(SLOTS_API_URL, { signal, cache: "no-store" }); // a plain GET: no extra headers, so no preflight
+  if (!res.ok) throw new Error(`The slots feed answered ${res.status}.`);
   const text = await res.text();
-  if (/^\s*</.test(text)) throw new Error("The slots sheet isn't shared publicly yet.");
-  return rowsToRecords(parseCsv(text));
+  let feed;
+  try { feed = JSON.parse(text); } catch { throw new Error("The slots feed didn't return data. Is the web app shared with 'Anyone'?"); }
+  return feedToRecords(feed);
 }
 
 // ---- grouping for the page -----------------------------------------------------
