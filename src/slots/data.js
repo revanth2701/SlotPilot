@@ -89,6 +89,10 @@ export function rowsToRecords(rows, { now = Date.now() } = {}) {
       country: titleCase(get(r, "country")) || NOT_SET,
       visa: get(r, "visa") || NOT_SET,
       vac: titleCase(get(r, "vac")) || NOT_SET,
+      // "CHENNAI VAC" = biometrics appointment at the Chennai visa application centre;
+      // "CHENNAI" (no VAC) = consular interview in Chennai. Both belong to the city "Chennai".
+      appt: /\bvac\b/i.test(get(r, "vac")) ? "biometrics" : "interview",
+      city: titleCase(get(r, "vac").replace(/\bvac\b/gi, " ").replace(/\s+/g, " ").trim()) || NOT_SET,
       kind,
       date,
       dateText: get(r, "slotDate"),
@@ -158,6 +162,22 @@ export function buildTree(records, { sinceMs = null, sort = "newest" } = {}) {
     }).sort(byLatest("visa"));
     return { country, visas, ...stats(recs) };
   }).sort(byLatest("country"));
+}
+
+// Per city, the latest biometrics and interview availability: the slot date from the most recent
+// alert (if one alert listed several dates, the earliest of them). Only bookable rows count:
+// not ghost slots, not dates that have passed, not other kinds of alert.
+export function latestByCity(rows) {
+  const byCity = new Map();
+  for (const r of rows) {
+    if (r.status !== "open") continue;
+    const e = byCity.get(r.city) || { city: r.city, biometrics: null, interview: null, lastSeen: 0 };
+    const seen = r.seen ?? 0, cur = e[r.appt];
+    if (!cur || seen > cur.seen || (seen === cur.seen && r.date < cur.date)) e[r.appt] = { date: r.date, seen };
+    e.lastSeen = Math.max(e.lastSeen, seen);
+    byCity.set(r.city, e);
+  }
+  return [...byCity.values()].sort((a, b) => (a.city === NOT_SET) - (b.city === NOT_SET) || b.lastSeen - a.lastSeen || a.city.localeCompare(b.city));
 }
 
 // ---- display -------------------------------------------------------------------

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, CalendarDays, AlertCircle, Info, ChevronDown, ChevronUp, ArrowUp, Zap } from "lucide-react";
+import { MapPin, CalendarDays, AlertCircle, Info, ChevronDown, ArrowUp, Zap } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { WHATSAPP_CHANNEL_URL } from "@/lib/company";
 import { REFRESH_EVERY_MS, REFRESH_ON_RETURN_MS, OFFICIAL_BOOKING_URL } from "@/slots/config";
-import { fetchSlots, SlotsNotConnected, buildTree, SORTS, NOT_SET, fmtDay, fmtSeen, ago } from "@/slots/data";
+import { fetchSlots, SlotsNotConnected, buildTree, latestByCity, NOT_SET, fmtDay, fmtSeen, ago } from "@/slots/data";
 
 // One page, all from the "Alerts" tab of the slots sheet:
 //   country names at the top → click one to scroll to that country's section below,
@@ -17,7 +17,6 @@ const visaName = (v) => (v === NOT_SET ? "Visa type not specified" : v === "Othe
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const countryId = (c) => "country-" + slug(c);
-const ROWS = 10;
 
 // Scroll to an element below the sticky site header, and keep the address in step
 // (replaceState, so the site's scroll-to-top on navigation doesn't fire).
@@ -324,63 +323,65 @@ function CountrySection({ c, onTop }) {
 }
 
 function VisaTable({ v }) {
-  const [all, setAll] = useState(false);
-  const rows = useMemo(() => v.centres.flatMap((c) => c.rows).sort(SORTS.newest), [v]);
-  const shown = all ? rows : rows.slice(0, ROWS);
-  const showKind = rows.some((r) => r.status === "other");
+  const cities = useMemo(() => latestByCity(v.centres.flatMap((c) => c.rows)), [v]);
   return (
     <div aria-label={visaName(v.visa)} role="group" className="overflow-hidden rounded-2xl border bg-card shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3.5">
         <h3 className="text-lg font-semibold text-foreground">{visaName(v.visa)}</h3>
-        <p className="text-sm text-muted-foreground">
-          {plural(v.open, "date")} available
-          {v.earliestOpen && <> · soonest <span className="font-medium text-foreground">{fmtDay(v.earliestOpen)}</span></>}
-        </p>
+        <p className="text-sm text-muted-foreground">{v.lastSeen ? `latest alert ${ago(v.lastSeen)}` : ""}</p>
       </div>
-      {/* phones: one stacked row per date */}
-      <ul className="divide-y sm:hidden">
-        {shown.map((r) => (
-          <li key={r.id} className="px-4 py-3">
-            <div className="min-w-0">
-              <p className="font-semibold tabular-nums text-foreground">{r.date != null ? fmtDay(r.date) : r.dateText || "No date"}</p>
-              <p className="mt-0.5 flex items-center gap-1 text-sm"><MapPin className="h-3.5 w-3.5 flex-none" aria-hidden="true" />{r.vac}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">Alert received {r.seen ? fmtSeen(r.seen) : "—"}{r.status === "other" && r.kind ? ` · ${r.kind}` : ""}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div className="hidden overflow-x-auto sm:block">
-        <table className="w-full min-w-[480px] text-sm">
-          <thead className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
-            <tr>
-              <th scope="col" className="px-5 py-2.5 font-semibold">Visa centre</th>
-              <th scope="col" className="px-3 py-2.5 font-semibold">Slot date</th>
-              <th scope="col" className="px-3 py-2.5 font-semibold">Alert received</th>
-              {showKind && <th scope="col" className="px-3 py-2.5 font-semibold">Kind</th>}
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {shown.map((r) => (
-              <tr key={r.id}>
-                <td className="whitespace-nowrap px-5 py-2.5">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-foreground"><MapPin className="h-3.5 w-3.5 flex-none text-muted-foreground" aria-hidden="true" />{r.vac}</span>
-                </td>
-                <td className="whitespace-nowrap px-3 py-2.5 font-medium tabular-nums text-foreground">{r.date != null ? fmtDay(r.date) : r.dateText || "—"}</td>
-                <td className="whitespace-nowrap px-3 py-2.5 tabular-nums">{r.seen ? fmtSeen(r.seen) : "—"}</td>
-                {showKind && <td className="px-3 py-2.5">{r.kind || "—"}</td>}
-              </tr>
+      {cities.length === 0 ? (
+        <p className="px-5 py-6 text-sm text-muted-foreground">No bookable dates right now. New dates appear here as soon as our alerts find them.</p>
+      ) : (
+        <>
+          {/* phones: one stacked block per city */}
+          <ul className="divide-y sm:hidden">
+            {cities.map((c) => (
+              <li key={c.city} className="px-4 py-3">
+                <p className="flex items-center gap-1 font-semibold text-foreground"><MapPin className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />{c.city}</p>
+                <dl className="mt-2 grid grid-cols-2 gap-3 text-sm">
+                  <div><dt className="text-xs text-muted-foreground">Biometrics latest availability</dt><dd><Avail a={c.biometrics} /></dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Interview latest availability</dt><dd><Avail a={c.interview} /></dd></div>
+                </dl>
+              </li>
             ))}
-          </tbody>
-        </table>
-      </div>
-      {rows.length > ROWS && (
-        <div className="border-t px-5 py-3">
-          <button type="button" onClick={() => setAll((o) => !o)} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline dark:text-white">
-            {all ? <>Show fewer<ChevronUp className="h-4 w-4" /></> : <>Show all {rows.length} dates<ChevronDown className="h-4 w-4" /></>}
-          </button>
-        </div>
+          </ul>
+          <div className="hidden overflow-x-auto sm:block">
+            <table className="w-full min-w-[520px] text-sm">
+              <thead className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th scope="col" className="px-5 py-2.5 font-semibold">Visa centre</th>
+                  <th scope="col" className="px-3 py-2.5 font-semibold">Biometrics latest availability</th>
+                  <th scope="col" className="px-3 py-2.5 font-semibold">Interview latest availability</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {cities.map((c) => (
+                  <tr key={c.city}>
+                    <td className="whitespace-nowrap px-5 py-3 align-top">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-foreground"><MapPin className="h-3.5 w-3.5 flex-none text-muted-foreground" aria-hidden="true" />{c.city}</span>
+                    </td>
+                    <td className="px-3 py-3 align-top"><Avail a={c.biometrics} /></td>
+                    <td className="px-3 py-3 align-top"><Avail a={c.interview} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
+  );
+}
+
+// a date with the time its alert came in, or a dash when there's none
+function Avail({ a }) {
+  if (!a) return <span className="text-muted-foreground" aria-label="No date yet">—</span>;
+  return (
+    <span className="block">
+      <span className="block font-semibold tabular-nums text-foreground">{fmtDay(a.date)}</span>
+      {a.seen ? <span className="block text-xs text-muted-foreground">Alert {fmtSeen(a.seen)}</span> : null}
+    </span>
   );
 }
 
