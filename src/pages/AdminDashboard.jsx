@@ -9,10 +9,11 @@ import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import { motion, AnimatePresence } from "framer-motion";
 import useTheme from "@/hooks/useTheme";
+import { validDs, detectExtension, fillWithExtension } from "@/lib/ds160Extension";
 import {
   Shield, CheckCircle, Home, AlertTriangle, User,
   Phone, Loader2, RefreshCw, MessageSquare, Mail, Users,
-  BookOpen, Globe, GraduationCap, Search, Download, Briefcase, LogOut, Sun, Moon, MousePointerClick
+  BookOpen, Globe, GraduationCap, Search, Download, Briefcase, LogOut, Sun, Moon, FileText, Copy, Check, Play, ExternalLink
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ const AdminDashboard = () => {
   const [authenticated, setAuthenticated] = useState(true);
 
   const [activeTab, setActiveTab] = useState("hq");
-  const [clicksRefresh, setClicksRefresh] = useState(0);
+  const [ds160Refresh, setDs160Refresh] = useState(0);
   const [isDark, setIsDark] = useTheme(); // follows the device setting; the header switch overrides it
 
   /* ── Firebase state (HQ Command) ── */
@@ -159,7 +160,7 @@ const AdminDashboard = () => {
     if (authenticated) { fetchPosts(); fetchTasks(); fetchStudents(); fetchVisas(); fetchVisaExperiences(); fetchEnquiries(); }
   }, [authenticated]);
 
-  const refreshAll = () => { fetchPosts(); fetchTasks(); fetchStudents(); fetchVisas(); fetchVisaExperiences(); fetchEnquiries(); setClicksRefresh((n) => n + 1); };
+  const refreshAll = () => { fetchPosts(); fetchTasks(); fetchStudents(); fetchVisas(); fetchVisaExperiences(); fetchEnquiries(); setDs160Refresh((n) => n + 1); };
 
   /* ──────────────── FIREBASE ACTIONS ──────────────── */
   const handleVerify = async (postId) => {
@@ -312,7 +313,7 @@ const AdminDashboard = () => {
     { id: "recruitment", label: "Students", icon: <Users size={16} /> },
     { id: "visas", label: "Visas", icon: <Globe size={16} /> },
     { id: "enquiries", label: "Enquiries", icon: <Mail size={16} /> },
-    { id: "clicks", label: "Clicks", icon: <MousePointerClick size={16} /> },
+    { id: "ds160", label: "DS-160", icon: <FileText size={16} /> },
   ];
 
   const statCards = [
@@ -513,10 +514,10 @@ const AdminDashboard = () => {
           </TabPanel>
         )}
 
-        {/* ── CLICKS ── */}
-        {activeTab === "clicks" && (
-          <TabPanel tabKey="clicks">
-            <ClicksTab refreshKey={clicksRefresh} />
+        {/* ── DS-160 ── */}
+        {activeTab === "ds160" && (
+          <TabPanel tabKey="ds160">
+            <Ds160Tab refreshKey={ds160Refresh} />
           </TabPanel>
         )}
 
@@ -1079,99 +1080,179 @@ const VisasTab = ({
 
 
 /* ═══════════════════════════════════════════════
-   CLICKS TAB (anonymous button click counts)
+   DS-160 TAB (website applications: filled / not filled, Fill now via the extension)
    ═══════════════════════════════════════════════ */
-const CLICK_BUTTONS = [
-  { event: "join_whatsapp", title: "Join WhatsApp channel", where: "Slots page" },
-  { event: "add_to_chrome", title: "Add to Chrome", where: "Home page" },
-  { event: "fill_ds160", title: "Fill DS-160", where: "Every page" },
-];
-const CLICK_PLACES = {
-  slots_popup: "Popup after 5 seconds",
-  slots_badge: "WhatsApp icon by the heading",
-  slots_bottom: "Box at the bottom",
-  home_card: "Slot Booking Extension card",
-  header: "Header button",
-  header_menu: "Phone menu",
-  footer: "Footer link",
-};
-const fmtWhen = (t) => (t ? new Date(t).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) + " IST" : "-");
+const DS160_COLS = "s_no,application_id,status,surname,given_name,passport_number,email,location,current_section,updated_at,completed_at,interview:answers->>INTERVIEW_LOCATION";
+const CEAC_URL = "https://ceac.state.gov/GenNIV/Default.aspx";
+const tc = (v) => String(v || "").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+const fmtIST = (t) => (t ? new Date(t).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "-");
+const placeOf = (r) => tc(String(r.interview || r.location || "").replace(/^INDIA,\s*/i, "")) || "-";
 
-const ClicksTab = ({ refreshKey }) => {
+const Ds160Tab = ({ refreshKey }) => {
   const [rows, setRows] = useState(null);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [view, setView] = useState("todo");
+  const [q, setQ] = useState("");
+  const [ext, setExt] = useState(undefined); // undefined = checking, null = not found, { version }
+  const [busy, setBusy] = useState(null);
+  const [notice, setNotice] = useState(null); // { kind: ok | warn | err, text }
+  const [copied, setCopied] = useState(null);
+
+  const load = async () => {
+    try {
+      const { data, error } = await supabase.from("ds160_applications").select(DS160_COLS).order("s_no", { ascending: false });
+      if (error) throw error;
+      setRows(data || []); setLoadError("");
+    } catch (e) {
+      setRows([]);
+      setLoadError(/does not exist|relation|schema cache/i.test(String(e?.message)) ? "The DS-160 table isn't set up in Supabase yet." : "Couldn't load DS-160 applications: " + (e?.message || e));
+    }
+  };
+  useEffect(() => { load(); }, [refreshKey]);
+  // Coming back from the DS-160 tab: pick up the newly saved DS-160 number.
+  useEffect(() => {
+    const onVis = () => { if (document.visibilityState === "visible") load(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
   useEffect(() => {
     let live = true;
-    (async () => {
-      setError("");
-      try {
-        const { data, error: e } = await supabase.rpc("click_summary");
-        if (!live) return;
-        if (e) throw e;
-        setRows(data || []);
-      } catch (e) {
-        if (!live) return;
-        const msg = String(e?.message || e);
-        setError(/not_employer/.test(msg) ? "Only SlotPilot staff accounts can see click counts."
-          : "Click counts aren't set up yet. Run supabase/migrations/20261221000000_site_clicks.sql in Supabase → SQL Editor, then refresh.");
-        setRows([]);
-      }
-    })();
-    return () => { live = false; };
-  }, [refreshKey]);
+    const check = async () => { const r = await detectExtension(); if (live) setExt(r); };
+    check();
+    const onMsg = (e) => { if (e.source === window && e.data?.source === "slotpilot-ds160-ext" && e.data.type === "ready") setExt({ version: e.data.version }); };
+    window.addEventListener("message", onMsg);
+    return () => { live = false; window.removeEventListener("message", onMsg); };
+  }, []);
 
-  const sum = (list, k) => list.reduce((n, r) => n + Number(r[k] || 0), 0);
+  const all = rows || [];
+  const filled = all.filter((r) => validDs(r.application_id));
+  const todo = all.filter((r) => !validDs(r.application_id))
+    .sort((a, b) => (a.status === "completed" ? 0 : 1) - (b.status === "completed" ? 0 : 1) || b.s_no - a.s_no);
+  const needle = q.trim().toLowerCase();
+  const match = (r) => !needle || [r.s_no, r.given_name, r.surname, r.passport_number, r.email, r.application_id, placeOf(r)].some((v) => String(v ?? "").toLowerCase().includes(needle));
+  const list = (view === "todo" ? todo : filled).filter(match);
+
+  const fill = async (r) => {
+    const name = tc([r.given_name, r.surname].filter(Boolean).join(" ")) || `S.No ${r.s_no}`;
+    if (!ext) { setNotice({ kind: "err", text: "The DS-160 Autofill extension (version 3.11 or newer) isn't installed or enabled in this browser. Install it, sign in to the SlotPilot website inside it, then reload this page." }); return; }
+    let force = false;
+    if (r.status !== "completed") {
+      if (!window.confirm(`${name} (S.No ${r.s_no}) hasn't finished the form on the website yet.\n\nStart the official DS-160 anyway? Unanswered questions will be left for you to fill.`)) return;
+      force = true;
+    }
+    setBusy(r.s_no); setNotice(null);
+    const res = await fillWithExtension(r.s_no, force);
+    setBusy(null);
+    if (res.ok && res.code === "started") {
+      setNotice({ kind: "ok", text: `Opened a new DS-160 for ${name} (${tc(res.location)}) in a new tab. Type the CAPTCHA there and Autopilot fills the form. Its DS-160 number is saved automatically and it moves to "Filled" when you come back here.` });
+    } else if (res.ok && res.code === "has_ds") {
+      setNotice({ kind: "warn", text: res.message + " It's now listed under Filled." }); load();
+    } else {
+      setNotice({ kind: res.ok && res.code === "signin" ? "warn" : "err", text: res.message || "Something went wrong." });
+    }
+  };
+  const copy = async (ds) => { try { await navigator.clipboard.writeText(ds); setCopied(ds); setTimeout(() => setCopied(null), 1500); } catch { /* ignore */ } };
+
+  const noticeCls = { ok: "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200", warn: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200", err: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300" };
+  const seg = (id, label, n) => (
+    <button type="button" onClick={() => setView(id)} aria-pressed={view === id}
+      className={`flex-1 sm:flex-none px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold min-h-[40px] transition-all ${view === id ? "text-white shadow-lg shadow-indigo-500/25" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"}`}
+      style={view === id ? { background: "linear-gradient(135deg,#4f46e5 0%,#2563eb 55%,#0891b2 100%)" } : undefined}>
+      {label} <span className={`ml-1 px-1.5 py-0.5 rounded-md text-[11px] ${view === id ? "bg-white/20" : "bg-slate-900/[0.06] dark:bg-white/10"}`}>{n}</span>
+    </button>
+  );
+
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+    <div className="space-y-4 sm:space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">Button clicks</h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">Anonymous counts: no names, emails or IP addresses. "Today" is in IST.</p>
+          <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">DS-160 applications</h2>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">Filled = has a valid DS-160 number (like AA00ABC123). Everything else is not filled yet.</p>
+        </div>
+        <div className="relative w-full sm:w-72">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, S.No, passport…" aria-label="Search DS-160 applications"
+            className="pl-10 w-full border-slate-900/10 dark:border-white/10 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-500" style={{ background: "var(--ad-glass)" }} />
         </div>
       </div>
-      {error && (
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">{error}</div>
+
+      <div data-ext-status className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-xs sm:text-sm ${ext ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200" : ext === null ? "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200" : "border-slate-900/10 dark:border-white/10 text-slate-600 dark:text-slate-400"}`}>
+        <span className={`mt-1 h-2 w-2 flex-none rounded-full ${ext ? "bg-emerald-500" : ext === null ? "bg-amber-500" : "bg-slate-400"}`} aria-hidden="true" />
+        <span>{ext ? <>DS-160 Autofill extension connected (version {ext.version}). <b>Fill now</b> opens the official DS-160 in a new tab; you type the CAPTCHA, the extension fills the rest. It never signs or submits.</>
+          : ext === null ? <>DS-160 Autofill extension not found in this browser. To use <b>Fill now</b>, install version 3.11 or newer in Chrome, sign in to the SlotPilot website inside it, then reload this page.</>
+          : "Looking for the DS-160 Autofill extension…"}</span>
+      </div>
+
+      {notice && (
+        <div role="status" data-notice={notice.kind} className={`flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-sm ${noticeCls[notice.kind]}`}>
+          <span>{notice.text}</span>
+          <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="flex-none opacity-70 hover:opacity-100">✕</button>
+        </div>
       )}
+      {loadError && <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">{loadError}</div>}
+
+      <div className="flex gap-1 p-1 rounded-2xl border border-slate-900/10 dark:border-white/10 w-full sm:w-fit" style={{ background: "var(--ad-glass)" }} role="group" aria-label="Show">
+        {seg("todo", "Not filled", todo.length)}
+        {seg("done", "Filled", filled.length)}
+      </div>
+
       {rows === null ? (
         <div className="flex justify-center py-16 text-slate-600 dark:text-slate-400"><Loader2 className="animate-spin" size={28} /></div>
+      ) : list.length === 0 ? (
+        <div className="rounded-2xl border border-slate-900/10 dark:border-white/10 px-4 py-10 text-center text-sm text-slate-600 dark:text-slate-400" style={{ background: "var(--ad-glass)" }}>
+          {needle ? "No applications match your search." : view === "todo" ? "Nothing waiting: every application has a DS-160 number." : "No filled DS-160s yet."}
+        </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {CLICK_BUTTONS.map((b) => {
-            const list = rows.filter((r) => r.event === b.event);
-            const last = list.reduce((m, r) => (r.last_click && (!m || r.last_click > m) ? r.last_click : m), null);
+        <ul className="space-y-2.5" data-list={view}>
+          {list.map((r) => {
+            const name = tc([r.given_name, r.surname].filter(Boolean).join(" ")) || "Name not entered yet";
+            const ds = validDs(r.application_id);
+            const odd = !ds && String(r.application_id ?? "").trim();
+            const done = r.status === "completed";
             return (
-              <section key={b.event} data-click-card={b.event} className="ad-glass-card rounded-2xl border border-slate-900/10 dark:border-white/10 p-4 sm:p-5 backdrop-blur-sm" style={{background:'var(--ad-glass)'}}>
-                <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="font-bold text-slate-900 dark:text-white">{b.title}</h3>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">{b.where}</span>
-                </div>
-                <dl className="grid grid-cols-4 gap-2 mt-4 text-center">
-                  {[["Today", "today"], ["7 days", "last_7_days"], ["30 days", "last_30_days"], ["All time", "all_time"]].map(([label, k]) => (
-                    <div key={k} className="rounded-xl bg-slate-900/[0.04] dark:bg-white/5 py-2">
-                      <dd className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tabular-nums">{sum(list, k)}</dd>
-                      <dt className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">{label}</dt>
+              <li key={r.s_no} data-sno={r.s_no} className="ad-glass-card rounded-2xl border border-slate-900/10 dark:border-white/10 p-3.5 sm:p-4 backdrop-blur-sm" style={{ background: "var(--ad-glass)" }}>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <span className="flex-none rounded-lg bg-slate-900/[0.06] dark:bg-white/10 px-2 py-1 text-[11px] font-black text-slate-700 dark:text-slate-200 tabular-nums">#{r.s_no}</span>
+                    <div className="min-w-0">
+                      <p className="font-bold text-slate-900 dark:text-white truncate">{name}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 break-words">
+                        {[r.passport_number && `Passport ${r.passport_number}`, placeOf(r) !== "-" && placeOf(r), r.email].filter(Boolean).join(" · ") || "No details yet"}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${done ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/15 text-amber-700 dark:text-amber-300"}`}>
+                          {done ? "Form completed" : "Form in progress"}
+                        </span>
+                        <span className="text-[11px] text-slate-600 dark:text-slate-400">Updated {fmtIST(r.updated_at)}</span>
+                        {odd && <span className="text-[11px] text-amber-700 dark:text-amber-300">Saved value “{odd}” isn't a DS-160 number</span>}
+                      </div>
                     </div>
-                  ))}
-                </dl>
-                <table className="w-full mt-4 text-xs sm:text-sm">
-                  <thead><tr className="text-left text-slate-600 dark:text-slate-400"><th className="font-semibold pb-1.5">Where</th><th className="font-semibold pb-1.5 text-right">7 days</th><th className="font-semibold pb-1.5 text-right">All</th></tr></thead>
-                  <tbody>
-                    {list.length ? list.map((r) => (
-                      <tr key={r.place} className="border-t border-slate-900/[0.06] dark:border-white/[0.06]">
-                        <td className="py-1.5 text-slate-700 dark:text-slate-300">{CLICK_PLACES[r.place] || r.place || "Other"}</td>
-                        <td className="py-1.5 text-right tabular-nums text-slate-700 dark:text-slate-300">{r.last_7_days}</td>
-                        <td className="py-1.5 text-right tabular-nums font-semibold text-slate-900 dark:text-white">{r.all_time}</td>
-                      </tr>
-                    )) : (
-                      <tr className="border-t border-slate-900/[0.06] dark:border-white/[0.06]"><td colSpan={3} className="py-3 text-slate-600 dark:text-slate-400">No clicks yet.</td></tr>
-                    )}
-                  </tbody>
-                </table>
-                <p className="mt-3 text-[11px] text-slate-600 dark:text-slate-400">Last click: {fmtWhen(last)}</p>
-              </section>
+                  </div>
+                  {ds ? (
+                    <div className="flex items-center gap-2 sm:flex-none">
+                      <code className="rounded-lg bg-slate-900/[0.06] dark:bg-white/10 px-2.5 py-1.5 text-sm font-bold tracking-wide text-slate-900 dark:text-white">{ds}</code>
+                      <button type="button" onClick={() => copy(ds)} aria-label={`Copy ${ds}`} title="Copy"
+                        className="h-9 w-9 flex items-center justify-center rounded-lg border border-slate-900/10 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/10">
+                        {copied === ds ? <Check size={15} /> : <Copy size={15} />}
+                      </button>
+                      <a href={CEAC_URL} target="_blank" rel="noopener noreferrer" title="Open the DS-160 site to retrieve this application"
+                        className="h-9 px-3 flex items-center gap-1.5 rounded-lg border border-slate-900/10 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/10">
+                        <ExternalLink size={14} />DS-160 site
+                      </a>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => fill(r)} disabled={busy !== null}
+                      className="sm:flex-none w-full sm:w-auto px-4 py-2.5 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20 transition-all disabled:opacity-60 min-h-[42px]"
+                      style={{ background: "linear-gradient(135deg,#4f46e5 0%,#2563eb 100%)" }}>
+                      {busy === r.s_no ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />}
+                      {busy === r.s_no ? "Opening…" : "Fill now"}
+                    </button>
+                  )}
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );
