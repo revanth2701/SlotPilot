@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   User, Globe, Plane, Users, Landmark, Home, BookOpen, Contact, HeartHandshake, Heart, ScrollText,
   Briefcase, GraduationCap, Languages, ClipboardCheck, Bookmark, Check, Lock, ArrowLeft, ArrowRight, FileText,
-  Mail, Printer,
+  Mail, Printer, Download,
 } from "lucide-react";
 import { MONTHS, visibleSections } from "@/ds160/schema";
 import { validateSection, validateAll, reviewRows, cleanAnswers, shown, optionsOf, isEmpty } from "@/ds160/logic";
@@ -11,6 +11,7 @@ import {
   newKey, startApplication, saveApplication, retrieveApplication, remembered, remember, forget, resumeLink,
 } from "@/ds160/api";
 import { CONTACT_EMAIL } from "@/lib/company";
+import { downloadAnswersPdf } from "@/ds160/pdf";
 import "@/ds160/ds160.css";
 
 // Shown next to the Submit button; saved with the application when ticked.
@@ -207,6 +208,13 @@ export default function Ds160Form() {
 
   const sections = useMemo(() => visibleSections(answers), [answers]);
   const onReview = step >= sections.length;
+  const savePdf = () => {
+    try {
+      downloadAnswersPdf({ answers, sNo: app?.sNo, name: titleCase([answers.APP_GIVEN_NAME, answers.APP_SURNAME].filter(Boolean).join(" ")) });
+    } catch {
+      window.print(); // fallback: the browser's own Save as PDF
+    }
+  };
   const section = onReview ? null : sections[step];
   stepRef.current = step;
 
@@ -411,7 +419,7 @@ export default function Ds160Form() {
             </div>
             <div className="ds-done-actions">
               <button type="button" className="ds-btn ghost" onClick={() => { setPhase("form"); setStep(sections.length); }}>Review answers</button>
-              <button type="button" className="ds-btn ghost" onClick={() => { setPhase("form"); setStep(sections.length); setTimeout(() => window.print(), 400); }}>Print / Save PDF</button>
+              <button type="button" className="ds-btn ghost" onClick={savePdf}><Ico as={Download} size={17} />Download PDF</button>
               <button type="button" className="ds-btn primary" onClick={() => navigate("/")}>Back to SlotPilot</button>
             </div>
           </div>
@@ -517,7 +525,10 @@ export default function Ds160Form() {
                   <h1 className="ds-sec-title">Review your answers</h1>
                   <p className="ds-sec-intro">Please check every answer carefully. Use <b>Edit</b> to change a page, then press <b>Submit to SlotPilot</b>.</p>
                 </div>
-                <button type="button" className="ds-btn ghost small ds-print-btn" onClick={() => window.print()}><Ico as={Printer} size={15} />Print</button>
+                <div className="ds-print-btn ds-review-tools">
+                  <button type="button" className="ds-btn ghost small" onClick={savePdf}><Ico as={Download} size={15} />Download PDF</button>
+                  <button type="button" className="ds-btn ghost small" onClick={() => window.print()}><Ico as={Printer} size={15} />Print</button>
+                </div>
               </header>
               {validateAll(answers).map(({ section: s, errors: errs }) => (
                 <details key={s.id} className={cls("ds-review", errs.length && "bad")} open={errs.length > 0}>
