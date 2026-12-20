@@ -72,6 +72,20 @@ const WebsitePrivacyPolicy = () => (
       </p>
     </section>
 
+    <section className="mb-6" id="click-counts">
+      <h2 className="font-semibold text-primary mb-2" style={{ fontSize: "clamp(1.125rem, 2.5vw, 1.25rem)" }}>Button Click Counts</h2>
+      <p className="text-muted-foreground mb-2">
+        To understand which parts of the website are useful, we count clicks on three buttons: <span className="font-semibold">Join WhatsApp channel</span>,{" "}
+        <span className="font-semibold">Add to Chrome</span> and <span className="font-semibold">Fill DS-160</span>.
+      </p>
+      <ul className="list-disc list-inside text-muted-foreground mb-2">
+        <li>For each click we store only which button was clicked, where it was on the page, the page address (without any form details) and the time.</li>
+        <li>We don't store your name, email, phone number, IP address or device details, and we don't use a cookie or an ID for this, so a click can't be linked to you.</li>
+        <li>Only SlotPilot staff see these counts, and only as totals.</li>
+      </ul>
+      <p className="text-muted-foreground">Last updated: 21 December 2026.</p>
+    </section>
+
     <section className="mb-6">
       <h2 className="font-semibold text-primary mb-2" style={{ fontSize: "clamp(1.125rem, 2.5vw, 1.25rem)" }}>Cookies</h2>
       <p className="text-muted-foreground mb-2">

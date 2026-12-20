@@ -3,6 +3,7 @@ import { Instagram, Mail } from "lucide-react";
 import Logo from "./Logo";
 import { NAV } from "./SiteHeader";
 import { STARTED_YEAR, currentYear, CONTACT_EMAIL, INSTAGRAM_URL } from "@/lib/company";
+import { trackClick, CLICK } from "@/lib/track";
 
 // The footer used on every public page.
 export default function SiteFooter() {
@@ -32,7 +33,7 @@ export default function SiteFooter() {
             <h2 className="text-sm font-semibold uppercase tracking-wider text-white">Services</h2>
             <ul className="mt-3 space-y-1 text-sm">
               {NAV.map((n) => <li key={n.to}><Link to={n.to} className={link}>{n.label}</Link></li>)}
-              <li><Link to="/ds-160" className={link}>Fill DS-160</Link></li>
+              <li><Link to="/ds-160" className={link} onClick={() => trackClick(CLICK.DS160, "footer")}>Fill DS-160</Link></li>
             </ul>
           </div>
 
