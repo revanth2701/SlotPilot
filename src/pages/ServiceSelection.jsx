@@ -115,8 +115,8 @@ const CountUp = ({ end, duration = 2000, suffix = "" }) => {
 // Section title used across the home page: small gold label, heading, one line of text.
 const SectionHeading = ({ eyebrow, title, text }) => (
   <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
-    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">{eyebrow}</p>
-    <h2 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">{title}</h2>
+    <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-gold-text"><span className="h-px w-6 bg-gold/60" aria-hidden="true" />{eyebrow}<span className="h-px w-6 bg-gold/60" aria-hidden="true" /></p>
+    <h2 className="sp-heading mt-3 text-3xl font-bold text-foreground sm:text-4xl">{title}</h2>
     {text && <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">{text}</p>}
   </div>
 );
@@ -262,7 +262,7 @@ const ServiceSelection = () => {
               {fmt(VISAS_PROCESSED)}+ visas processed since {STARTED_YEAR}
             </p>
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              Study abroad and visa guidance, done right
+              Study abroad and visa guidance, <span className="sp-gold-text">done right</span>
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-white/85 sm:text-xl">
               From choosing a university to filling your DS-160, SlotPilot&apos;s consultants guide you through every step.
@@ -283,7 +283,7 @@ const ServiceSelection = () => {
       </section>
 
       {/* Services */}
-      <main className="relative z-10 flex-1 bg-background">
+      <main className="sp-glow-top relative z-10 flex-1 bg-background">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <SectionHeading eyebrow="Our services" title="How we can help"
             text="Experienced consultants guide you through every step, from your first question to your visa appointment." />
@@ -292,7 +292,7 @@ const ServiceSelection = () => {
       </main>
 
       {/* Track record */}
-      <section aria-labelledby="track-record" className="border-y border-white/10 bg-[#0a2f63] text-white dark:bg-card dark:text-foreground dark:border-border">
+      <section aria-labelledby="track-record" className="sp-band border-y border-white/10 bg-[#0a2f63] text-white dark:text-foreground dark:border-white/[0.07]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
           <h2 id="track-record" className="sr-only">Our track record</h2>
           <dl className="grid grid-cols-2 gap-y-10 lg:grid-cols-4 lg:divide-x lg:divide-white/15 dark:lg:divide-border">
@@ -301,7 +301,7 @@ const ServiceSelection = () => {
               return (
                 <div key={stat.label} className="flex flex-col items-center text-center lg:px-6">
                   <StatIcon className="mb-3 h-6 w-6 text-gold" strokeWidth={1.75} aria-hidden="true" />
-                  <dd className="text-3xl font-bold tabular-nums tracking-tight sm:text-4xl">
+                  <dd className="sp-stat text-3xl font-bold tabular-nums tracking-tight sm:text-4xl">
                     <CountUp end={stat.value} suffix={stat.suffix} />
                   </dd>
                   <dt className="mt-1 text-sm text-white/70 dark:text-muted-foreground">{stat.label}</dt>
@@ -313,7 +313,7 @@ const ServiceSelection = () => {
       </section>
 
       {/* Why choose us */}
-      <section className="bg-muted/50 dark:bg-background">
+      <section className="sp-glow-soft bg-muted/50 dark:bg-background">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <SectionHeading eyebrow="Why SlotPilot" title="Our advantages"
             text="A complete, careful approach to every application." />
@@ -324,9 +324,9 @@ const ServiceSelection = () => {
                 <div
                   key={benefit.title}
                   style={{ transitionDelay: `${index * 80}ms` }}
-                  className={`rounded-2xl border bg-card p-6 shadow-card transition-all duration-500 ease-out motion-reduce:transition-none ${benefitsVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100"}`}
+                  className={`sp-surface sp-surface-hover rounded-2xl border bg-card p-6 shadow-card transition-all duration-500 ease-out motion-reduce:transition-none ${benefitsVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100"}`}
                 >
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/[0.07] text-primary ring-1 ring-inset ring-primary/15 dark:bg-primary/10">
+                  <div className="sp-tile mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/[0.07] text-primary ring-1 ring-inset ring-primary/15 dark:ring-0">
                     <BenefitIcon className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
                   </div>
                   <h3 className="text-base font-semibold text-foreground">{benefit.title}</h3>
@@ -339,11 +339,12 @@ const ServiceSelection = () => {
       </section>
 
       {/* Testimonials */}
-      <section className="bg-background">
+      <section className="sp-glow-top bg-background">
         <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <SectionHeading eyebrow="Client stories" title="What our clients say"
             text="Experiences from clients who reached their goals with SlotPilot." />
-          <figure className="relative rounded-2xl border bg-card px-6 py-10 text-center shadow-card sm:px-12 sm:py-12" aria-live="polite">
+          <figure className="sp-surface relative overflow-hidden rounded-2xl border bg-card px-6 py-10 text-center shadow-card sm:px-12 sm:py-12" aria-live="polite">
+            <span className="pointer-events-none absolute inset-x-16 top-0 hidden h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent dark:block" aria-hidden="true" />
             <Quote className="mx-auto h-8 w-8 text-gold" strokeWidth={1.5} aria-hidden="true" />
             <div className="mt-4 flex justify-center gap-0.5" aria-label={`${testimonials[currentTestimonial].rating} out of 5 stars`}>
               {[...Array(testimonials[currentTestimonial].rating)].map((_, i) => (
@@ -384,13 +385,13 @@ const ServiceSelection = () => {
       </section>
 
       {/* FAQ */}
-      <section className="border-t bg-muted/50 dark:bg-background">
+      <section className="sp-glow-soft border-t bg-muted/50 dark:border-white/[0.06] dark:bg-background">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <SectionHeading eyebrow="Questions" title="Frequently asked questions"
             text="Answers to common questions about our services." />
           <Accordion type="single" collapsible className="space-y-3">
             {faqs.map((faq, index) => (
-              <AccordionItem key={faq.question} value={`item-${index}`} className="rounded-xl border bg-card px-5 shadow-sm">
+              <AccordionItem key={faq.question} value={`item-${index}`} className="sp-surface rounded-xl border border-l-2 bg-card px-5 shadow-sm transition-colors data-[state=open]:border-l-gold">
                 <AccordionTrigger className="py-4 text-left text-[15px] font-semibold hover:no-underline">
                   {faq.question}
                 </AccordionTrigger>

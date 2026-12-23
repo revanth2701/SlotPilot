@@ -53,24 +53,25 @@ export default function ServiceCards() {
     // up across the cards in a row whatever the text length.
     <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2 xl:grid-cols-4">
       {SERVICES.map((s) => {
-        const btn = "group/btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-primary/30 bg-transparent px-4 py-2.5 text-center text-sm font-semibold leading-snug text-primary transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card";
+        const btn = "group/btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-primary/30 bg-transparent px-4 py-2.5 text-center text-sm font-semibold leading-snug text-primary transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground dark:border-gold/40 dark:bg-gold/[0.06] dark:hover:bg-gold dark:hover:shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card";
         return (
           <article
             key={s.title}
             data-service={s.title}
-            className="group relative mb-6 grid grid-rows-[subgrid] row-span-5 rounded-2xl border bg-card p-6 shadow-card transition-[border-color,box-shadow] duration-200 hover:border-primary/30 hover:shadow-elegant"
+            className="sp-surface sp-surface-hover group relative mb-6 grid grid-rows-[subgrid] row-span-5 rounded-2xl border bg-card p-6 shadow-card transition-[border-color,box-shadow] duration-300 hover:border-primary/30 hover:shadow-elegant"
           >
+            <span className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
             <div className="flex items-start justify-between gap-3">
-              <div className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-primary/[0.07] text-primary ring-1 ring-inset ring-primary/15 dark:bg-primary/10">
+              <div className="sp-tile flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-primary/[0.07] text-primary ring-1 ring-inset ring-primary/15 dark:ring-0">
                 <s.Icon className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
               </div>
-              <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{s.tag}</span>
+              <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground dark:bg-white/[0.06] dark:ring-1 dark:ring-inset dark:ring-white/10">{s.tag}</span>
             </div>
 
             <h3 className="mt-5 text-lg font-semibold leading-snug text-foreground">{s.title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
 
-            <ul className="mt-5 mb-6 space-y-2.5 border-t pt-5">
+            <ul className="mt-5 mb-6 space-y-2.5 border-t pt-5 dark:border-white/[0.07]">
               {s.items.map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-sm text-foreground/85">
                   <Check className="mt-0.5 h-4 w-4 flex-none text-primary" strokeWidth={2.5} aria-hidden="true" />
