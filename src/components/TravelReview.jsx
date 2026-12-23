@@ -54,18 +54,18 @@ const TravelReview = ({ travelReview }) => {
   };
 
   return (
-    <div className="mt-4 sm:mt-5 rounded-xl sm:rounded-2xl overflow-hidden border border-indigo-200 dark:border-indigo-500/15 bg-indigo-50/50 dark:bg-white/[0.03] backdrop-blur-md">
+    <div className="mt-4 sm:mt-5 rounded-xl sm:rounded-2xl overflow-hidden border border-navy-200 dark:border-navy-500/15 bg-navy-50/50 dark:bg-white/[0.03] backdrop-blur-md">
       {/* Header */}
-      <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-indigo-100 dark:border-white/5 flex items-center justify-between">
+      <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-navy-100 dark:border-white/5 flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-indigo-100 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20">
-            <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-600 dark:text-indigo-400" />
+          <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-navy-100 dark:bg-navy-500/10 border border-navy-200 dark:border-navy-500/20">
+            <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-navy-600 dark:text-navy-400" />
           </div>
           <div>
-            <h4 className="text-[10px] sm:text-xs font-bold text-indigo-700 dark:text-white uppercase tracking-wider">
+            <h4 className="text-[10px] sm:text-xs font-bold text-navy-700 dark:text-white uppercase tracking-wider">
               SlotPilot Review
             </h4>
-            <p className="text-[8px] sm:text-[9px] text-indigo-400/50 font-semibold uppercase tracking-widest">
+            <p className="text-[8px] sm:text-[9px] text-navy-400/50 font-semibold uppercase tracking-widest">
               Vibe Check · Trip Intelligence
             </p>
           </div>

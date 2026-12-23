@@ -4,10 +4,10 @@ import { GraduationCap, Building2 } from "lucide-react";
 
 const LoginSelection = ({ onStudentLogin, onEmployerLogin }) => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-secondary flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background sp-glow-top">
       <div className="w-full max-w-4xl">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-4 bg-gradient-hero bg-clip-text text-transparent">
+          <h1 className="text-4xl font-bold mb-4 text-primary dark:text-white">
             Welcome to Slotpilot Consultancy
           </h1>
           <p className="text-xl text-muted-foreground">

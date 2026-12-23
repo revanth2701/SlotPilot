@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const Spinner = () => (
   <div className="min-h-screen flex items-center justify-center">
-    <div className="w-9 h-9 rounded-full border-4 border-indigo-200 border-t-indigo-500 animate-spin" />
+    <div className="w-9 h-9 rounded-full border-4 border-navy-200 border-t-navy-500 animate-spin" />
   </div>
 );
 

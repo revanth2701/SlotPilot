@@ -684,15 +684,15 @@ const StudentDashboardNew = ({ onBack }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center"
-        style={{ background: 'linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#0f172a 100%)' }}
+      <div className="sdn-root min-h-screen flex items-center justify-center"
+        style={{ background: 'var(--sd-page)' }}
       >
         <div className="text-center">
           <div className="relative w-20 h-20 mx-auto mb-6">
-            <div className="absolute inset-0 rounded-full border-4 border-indigo-500/20" />
-            <div className="absolute inset-0 rounded-full border-4 border-t-indigo-500 border-r-indigo-400/60 border-b-transparent border-l-transparent animate-spin" />
-            <div className="absolute inset-3 rounded-full bg-indigo-500/10 flex items-center justify-center">
-              <GraduationCap className="w-7 h-7 text-indigo-400" />
+            <div className="absolute inset-0 rounded-full border-4 border-navy-500/20" />
+            <div className="absolute inset-0 rounded-full border-4 border-t-navy-500 border-r-navy-400/60 border-b-transparent border-l-transparent animate-spin" />
+            <div className="absolute inset-3 rounded-full bg-navy-500/10 flex items-center justify-center">
+              <GraduationCap className="w-7 h-7 text-navy-400" />
             </div>
           </div>
           <p className="text-white font-bold text-base">Loading your dashboard…</p>
@@ -703,7 +703,7 @@ const StudentDashboardNew = ({ onBack }) => {
   }
 
   return (
-    <div className="sdn-root min-h-screen" style={{ background: 'linear-gradient(135deg,#06001a 0%,#130038 30%,#0d1b4b 65%,#040e28 100%)' }}>
+    <div className="sdn-root min-h-screen" style={{ background: 'var(--sd-page)' }}>
       <style>{`
         @keyframes sdn-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
         @keyframes sdn-pop{0%{opacity:0;transform:scale(0.85)}100%{opacity:1;transform:scale(1)}}
@@ -711,35 +711,55 @@ const StudentDashboardNew = ({ onBack }) => {
         @keyframes sdn-pulse-ring{0%{transform:scale(0.95);opacity:.7}70%{transform:scale(1.15);opacity:0}100%{opacity:0}}
         .sdn-rise{animation:sdn-rise 0.55s cubic-bezier(0.22,1,0.36,1) both}
         .sdn-pop{animation:sdn-pop 0.4s cubic-bezier(0.34,1.56,0.64,1) both}
-        .sdn-glass{background:rgba(255,255,255,0.055);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-        .sdn-glass-deep{background:rgba(255,255,255,0.04);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-        .sdn-root input:not([type=file]),.sdn-root input:not([type=file]):disabled{background:rgba(255,255,255,0.07)!important;border-color:rgba(255,255,255,0.13)!important;color:white!important}
-        .sdn-root input:not([type=file])::placeholder{color:rgba(148,163,184,0.45)!important}
-        .sdn-root input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.45)}
+        .sdn-glass{background:var(--sd-glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+        .sdn-glass-deep{background:var(--sd-glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+        .sdn-root input:not([type=file]),.sdn-root input:not([type=file]):disabled{background:var(--sd-input)!important;border-color:var(--sd-input-border)!important;color:var(--sd-ink)!important}
+        .sdn-root input:not([type=file])::placeholder{color:var(--sd-placeholder)!important}
+        .dark .sdn-root input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.45)}
+        /* Light by default; dark when <html> has the "dark" class. The page was built for dark, so in light
+           mode its white-on-dark text and borders are turned dark-on-light, except in the navy header and on
+           buttons with the accent colour (.sd-on-accent). */
+        .sdn-root{--sd-page:linear-gradient(160deg,#f7f9fc 0%,#eef3fa 45%,#f8fafc 100%);--sd-glass:rgba(255,255,255,0.82);--sd-pop:rgba(255,255,255,0.98);
+          --sd-accent:linear-gradient(135deg,#0a2f63 0%,#294a88 100%);--sd-input:#ffffff;--sd-input-border:rgba(15,23,42,0.14);--sd-ink:#0f172a;--sd-placeholder:#94a3b8;--sd-orbs:.35}
+        .dark .sdn-root{--sd-page:radial-gradient(70% 50% at 50% 0%,rgba(41,74,136,0.30),transparent 70%),linear-gradient(160deg,#050b18 0%,#08122a 50%,#050b18 100%);
+          --sd-glass:rgba(255,255,255,0.055);--sd-pop:rgba(10,17,34,0.94);--sd-accent:linear-gradient(135deg,#294a88 0%,#335ca6 100%);
+          --sd-input:rgba(255,255,255,0.07);--sd-input-border:rgba(255,255,255,0.13);--sd-ink:#ffffff;--sd-placeholder:rgba(148,163,184,0.45);--sd-orbs:1}
+        .sdn-orbs{opacity:var(--sd-orbs)}
+        html:not(.dark) .sdn-root :is(.text-emerald-300,.text-emerald-400){color:#047857}
+        html:not(.dark) .sdn-root :is(.text-amber-300,.text-amber-400){color:#b45309}
+        html:not(.dark) .sdn-root :is(.text-rose-300,.text-rose-400,.text-red-300,.text-red-400){color:#be123c}
+        html:not(.dark) .sdn-root :is(.text-navy-200,.text-navy-300,.text-navy-400):not(header *):not(.sd-on-accent *){color:#294a88}
+        html:not(.dark) .sdn-root :is(.text-white,.text-slate-50,.text-slate-100):not(header *):not(.sd-on-accent):not(.sd-on-accent *){color:#0f172a}
+        html:not(.dark) .sdn-root :is(.text-slate-200,.text-slate-300):not(header *):not(.sd-on-accent *){color:#334155}
+        html:not(.dark) .sdn-root .text-slate-400:not(header *):not(.sd-on-accent *){color:#475569}
+        html:not(.dark) .sdn-root :is(.border-white\/10,.border-white\/5,.border-white\/15,.border-white\/20):not(header *){border-color:rgba(15,23,42,0.1)}
+        html:not(.dark) .sdn-root :is(.bg-white\/5,.bg-white\/10,.bg-white\/\[0\.03\],.bg-white\/\[0\.04\],.bg-white\/\[0\.05\]):not(header *){background-color:rgba(15,23,42,0.04)}
+        html:not(.dark) .sdn-root :is(.hover\:bg-white\/10,.hover\:bg-white\/5):hover:not(header *){background-color:rgba(15,23,42,0.06)}
+        html:not(.dark) .sdn-root .divide-white\/10>*+*{border-color:rgba(15,23,42,0.08)}
       `}</style>
       {/* Decorative orbs */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
-        <div className="absolute -top-48 -left-48 w-[700px] h-[700px] rounded-full" style={{background:'radial-gradient(circle,rgba(139,92,246,0.35) 0%,transparent 68%)',animation:'sdn-float 16s ease-in-out infinite'}} />
-        <div className="absolute top-1/3 -right-48 w-[580px] h-[580px] rounded-full" style={{background:'radial-gradient(circle,rgba(37,99,235,0.28) 0%,transparent 68%)',animation:'sdn-float 20s ease-in-out infinite',animationDelay:'-7s'}} />
-        <div className="absolute -bottom-48 left-1/3 w-[520px] h-[520px] rounded-full" style={{background:'radial-gradient(circle,rgba(8,145,178,0.22) 0%,transparent 68%)',animation:'sdn-float 25s ease-in-out infinite',animationDelay:'-12s'}} />
-        <div className="absolute top-2/3 left-1/4 w-[300px] h-[300px] rounded-full" style={{background:'radial-gradient(circle,rgba(236,72,153,0.15) 0%,transparent 68%)',animation:'sdn-float 19s ease-in-out infinite',animationDelay:'-4s'}} />
+      <div className="sdn-orbs fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+        <div className="absolute -top-48 -left-48 w-[700px] h-[700px] rounded-full" style={{background:'radial-gradient(circle,rgba(41,74,136,0.35) 0%,transparent 68%)',animation:'sdn-float 16s ease-in-out infinite'}} />
+        <div className="absolute top-1/3 -right-48 w-[580px] h-[580px] rounded-full" style={{background:'radial-gradient(circle,rgba(51,92,166,0.28) 0%,transparent 68%)',animation:'sdn-float 20s ease-in-out infinite',animationDelay:'-7s'}} />
+        <div className="absolute -bottom-48 left-1/3 w-[520px] h-[520px] rounded-full" style={{background:'radial-gradient(circle,rgba(240,165,10,0.10) 0%,transparent 68%)',animation:'sdn-float 25s ease-in-out infinite',animationDelay:'-12s'}} />
+        <div className="absolute top-2/3 left-1/4 w-[300px] h-[300px] rounded-full" style={{background:'radial-gradient(circle,rgba(74,118,193,0.15) 0%,transparent 68%)',animation:'sdn-float 19s ease-in-out infinite',animationDelay:'-4s'}} />
       </div>
 
       {/* ── Header ── */}
-      <header className="sticky top-0 z-40 shadow-md" style={{background:'linear-gradient(90deg,#4f46e5 0%,#2563eb 55%,#0891b2 100%)'}}>
+      <header className="sticky top-0 z-40 shadow-md" style={{background:'linear-gradient(90deg,#0a2f63 0%,#163c75 55%,#294a88 100%)'}}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-2.5">
               <div className="flex items-center gap-0 select-none">
                 <span className="text-xl font-black tracking-tight" style={{
-                  background:'linear-gradient(135deg,#ffffff 0%,#c7d2fe 40%,#93c5fd 100%)',
+                  background:'linear-gradient(135deg,#ffffff 0%,#c6d6ee 40%,#9db9e2 100%)',
                   WebkitBackgroundClip:'text',
                   WebkitTextFillColor:'transparent',
                   backgroundClip:'text',
                   letterSpacing:'-0.03em'
                 }}>Slot</span>
                 <span className="text-xl font-black tracking-tight" style={{
-                  background:'linear-gradient(135deg,#67e8f9 0%,#38bdf8 50%,#818cf8 100%)',
+                  background:'linear-gradient(135deg,#f7c948 0%,#f0a50a 100%)',
                   WebkitBackgroundClip:'text',
                   WebkitTextFillColor:'transparent',
                   backgroundClip:'text',
@@ -749,7 +769,7 @@ const StudentDashboardNew = ({ onBack }) => {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <span className="hidden sm:block text-blue-100/80 text-sm font-medium">
+              <span className="hidden sm:block text-navy-100/80 text-sm font-medium">
                 {personalDetails.firstName ? `Hey, ${personalDetails.firstName}!` : user?.email}
               </span>
               <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-white font-black text-sm flex-shrink-0">
@@ -779,13 +799,13 @@ const StudentDashboardNew = ({ onBack }) => {
           <div className="rounded-2xl p-4 sdn-glass border border-white/10 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Profile</span>
-              <div className="w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center">
-                <User className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <div className="w-6 h-6 rounded-lg bg-navy-100 dark:bg-navy-900/40 flex items-center justify-center">
+                <User className="w-3.5 h-3.5 text-navy-600 dark:text-navy-400" />
               </div>
             </div>
             <p className="text-xl sm:text-2xl font-black text-white">{profilePercent}<span className="text-xs text-slate-400 font-semibold">%</span></p>
             <div className="mt-2 h-1.5 bg-white/10 rounded-full overflow-hidden">
-              <div className="h-full rounded-full bg-indigo-500 transition-all duration-700" style={{width:`${profilePercent}%`}} />
+              <div className="h-full rounded-full bg-navy-500 transition-all duration-700" style={{width:`${profilePercent}%`}} />
             </div>
           </div>
           <div className="rounded-2xl p-4 sdn-glass border border-white/10 shadow-sm">
@@ -805,17 +825,17 @@ const StudentDashboardNew = ({ onBack }) => {
         {/* \u2500\u2500 Tabs \u2500\u2500 */}
         <Tabs defaultValue="profile" className="space-y-5">
           <TabsList className="grid grid-cols-2 w-full max-w-xs sdn-glass border border-white/10 rounded-2xl p-1 shadow-sm sdn-rise" style={{animationDelay:'0.12s'}}>
-            <TabsTrigger value="profile" className="rounded-xl data-[state=active]:bg-indigo-600 data-[state=active]:text-white data-[state=active]:shadow font-semibold text-sm flex items-center gap-1.5">
+            <TabsTrigger value="profile" className="rounded-xl data-[state=active]:bg-navy-600 data-[state=active]:text-white data-[state=active]:shadow font-semibold text-sm flex items-center gap-1.5">
               <User className="w-3.5 h-3.5" />Profile
             </TabsTrigger>
-            <TabsTrigger value="documents" className="rounded-xl data-[state=active]:bg-indigo-600 data-[state=active]:text-white data-[state=active]:shadow font-semibold text-sm flex items-center gap-1.5">
+            <TabsTrigger value="documents" className="rounded-xl data-[state=active]:bg-navy-600 data-[state=active]:text-white data-[state=active]:shadow font-semibold text-sm flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5" />Documents
             </TabsTrigger>
           </TabsList>
 
           {/* \u2500\u2500 Profile Tab \u2500\u2500 */}
           <TabsContent value="profile">
-            <Card className="rounded-3xl border border-white/10 shadow-lg overflow-hidden sdn-rise" style={{background:'rgba(255,255,255,0.05)',backdropFilter:'blur(24px)',animationDelay:'0.15s'}}>
+            <Card className="rounded-3xl border border-white/10 shadow-lg overflow-hidden sdn-rise" style={{background:'var(--sd-glass)',backdropFilter:'blur(24px)',animationDelay:'0.15s'}}>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <div>
@@ -824,7 +844,7 @@ const StudentDashboardNew = ({ onBack }) => {
                   </div>
                   {!isEditMode && personalDetailsSaved && (
                     <Button onClick={() => setIsEditMode(true)} variant="outline" size="sm"
-                      className="rounded-xl border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/10 gap-1.5 text-xs font-bold bg-transparent">
+                      className="rounded-xl border-navy-500/40 text-navy-300 hover:bg-navy-500/10 gap-1.5 text-xs font-bold bg-transparent">
                       <Pencil className="h-3.5 w-3.5" />Edit
                     </Button>
                   )}
@@ -833,12 +853,12 @@ const StudentDashboardNew = ({ onBack }) => {
               <CardContent className="space-y-4 pt-0">
 
                 {/* Basic Info */}
-                <div className="rounded-2xl overflow-hidden border border-white/10" style={{background:'rgba(99,102,241,0.07)'}}>
-                  <div className="px-4 py-2.5 bg-indigo-500/15 border-b border-indigo-500/20 flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-lg bg-indigo-500/25 flex items-center justify-center">
-                      <User className="w-3.5 h-3.5 text-indigo-300" />
+                <div className="rounded-2xl overflow-hidden border border-white/10" style={{background:'rgba(41,74,136,0.07)'}}>
+                  <div className="px-4 py-2.5 bg-navy-500/15 border-b border-navy-500/20 flex items-center gap-2">
+                    <div className="w-6 h-6 rounded-lg bg-navy-500/25 flex items-center justify-center">
+                      <User className="w-3.5 h-3.5 text-navy-300" />
                     </div>
-                    <span className="text-xs font-black text-indigo-300 uppercase tracking-wide">Basic Information</span>
+                    <span className="text-xs font-black text-navy-300 uppercase tracking-wide">Basic Information</span>
                   </div>
                   <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-1">
@@ -914,8 +934,8 @@ const StudentDashboardNew = ({ onBack }) => {
 
                 {isEditMode && (
                   <Button onClick={savePersonalDetails} disabled={saving}
-                    className="w-full h-12 rounded-2xl font-black text-base shadow-lg shadow-indigo-500/20 transition-all active:scale-[0.98]"
-                    style={{background:'linear-gradient(135deg,#4f46e5,#2563eb)'}}>
+                    className="sd-on-accent w-full h-12 rounded-2xl font-black text-base shadow-lg shadow-navy-500/20 transition-all active:scale-[0.98]"
+                    style={{background:'var(--sd-accent)'}}>
                     {saving ? (
                       <div className="flex items-center gap-2">
                         <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
@@ -944,12 +964,12 @@ const StudentDashboardNew = ({ onBack }) => {
                     <h3 className="font-black text-sm text-white">Upload Progress</h3>
                     <p className="text-xs text-slate-400 mt-0.5">{uploadedCount} of 9 documents ready</p>
                   </div>
-                  <span className="text-2xl font-black" style={{color: uploadedCount === 9 ? '#10b981' : '#6366f1'}}>
+                  <span className="text-2xl font-black" style={{color: uploadedCount === 9 ? '#10b981' : '#4a76c1'}}>
                     {Math.round(uploadedCount/9*100)}%
                   </span>
                 </div>
                 <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full rounded-full transition-all duration-700" style={{width:`${Math.round(uploadedCount/9*100)}%`,background:'linear-gradient(90deg,#6366f1,#2563eb,#06b6d4)'}} />
+                  <div className="h-full rounded-full transition-all duration-700" style={{width:`${Math.round(uploadedCount/9*100)}%`,background:'linear-gradient(90deg,#4a76c1,#335ca6,#4a76c1)'}} />
                 </div>
                 {applicationSubmitted && !isEditMode && (
                   <div className="mt-4 flex items-center justify-between p-3 rounded-xl bg-green-500/10 border border-green-500/25">
@@ -989,11 +1009,11 @@ const StudentDashboardNew = ({ onBack }) => {
               {/* Document cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sdn-rise" style={{animationDelay:'0.2s'}}>
                 {[
-                  { id: 'passport',    label: 'Passport',                       Icon: Shield,        grad: ['#4f46e5','#6366f1'], bg: 'rgba(99,102,241,0.25)' },
-                  { id: 'graduation',  label: 'Graduation Certificate',         Icon: GraduationCap, grad: ['#2563eb','#3b82f6'], bg: 'rgba(37,99,235,0.25)' },
-                  { id: 'transcripts', label: 'Academic Transcripts',           Icon: BookOpen,      grad: ['#0891b2','#06b6d4'], bg: 'rgba(8,145,178,0.25)' },
+                  { id: 'passport',    label: 'Passport',                       Icon: Shield,        grad: ['#335ca6','#4a76c1'], bg: 'rgba(41,74,136,0.25)' },
+                  { id: 'graduation',  label: 'Graduation Certificate',         Icon: GraduationCap, grad: ['#335ca6','#4a76c1'], bg: 'rgba(51,92,166,0.25)' },
+                  { id: 'transcripts', label: 'Academic Transcripts',           Icon: BookOpen,      grad: ['#335ca6','#4a76c1'], bg: 'rgba(8,145,178,0.25)' },
                   { id: 'ielts',       label: 'IELTS/TOEFL Score',             Icon: Award,         grad: ['#059669','#10b981'], bg: 'rgba(5,150,105,0.25)' },
-                  { id: 'sop',         label: 'Statement of Purpose',           Icon: ScrollText,    grad: ['#7c3aed','#8b5cf6'], bg: 'rgba(124,58,237,0.25)' },
+                  { id: 'sop',         label: 'Statement of Purpose',           Icon: ScrollText,    grad: ['#335ca6','#4a76c1'], bg: 'rgba(51,92,166,0.25)' },
                   { id: 'cv',          label: 'CV/Resume',                      Icon: Briefcase,     grad: ['#d97706','#f59e0b'], bg: 'rgba(217,119,6,0.25)' },
                   { id: 'lor1',        label: 'Letter of Recommendation 1',     Icon: Star,          grad: ['#e11d48','#f43f5e'], bg: 'rgba(225,29,72,0.25)' },
                   { id: 'lor2',        label: 'Letter of Recommendation 2',     Icon: Star,          grad: ['#e11d48','#f43f5e'], bg: 'rgba(225,29,72,0.25)' },
@@ -1008,7 +1028,7 @@ const StudentDashboardNew = ({ onBack }) => {
                     <div key={docType.id}
                       className="flex flex-col rounded-2xl overflow-hidden transition-all duration-250 backdrop-blur-sm"
                       style={{
-                        background: 'rgba(255,255,255,0.055)',
+                        background:'var(--sd-glass)',
                         border: isMissing ? '1.5px solid rgba(252,165,165,0.7)' : uploaded ? '1.5px solid rgba(134,239,172,0.65)' : '1.5px solid rgba(255,255,255,0.1)',
                         boxShadow: uploaded ? '0 4px 20px rgba(16,185,129,0.15)' : '0 2px 12px rgba(0,0,0,0.25)'
                       }}
@@ -1041,7 +1061,7 @@ const StudentDashboardNew = ({ onBack }) => {
                             onChange={(e) => handleFileUpload(e, docType.label)}
                             className="hidden" id={`upload-${docType.id}`} disabled={isDisabled} />
                           <Label htmlFor={`upload-${docType.id}`}
-                            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition-all ${
+                            className={`sd-on-accent flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition-all ${
                               isDisabled ? 'bg-white/10 text-slate-500 cursor-not-allowed' : 'text-white cursor-pointer active:scale-95'
                             }`}
                             style={!isDisabled ? {background:`linear-gradient(135deg,${docType.grad[0]},${docType.grad[1]})`} : {}}
@@ -1061,8 +1081,8 @@ const StudentDashboardNew = ({ onBack }) => {
               {/* Submit */}
               <div className="pt-2 sdn-rise" style={{animationDelay:'0.25s'}}>
                 <Button onClick={handleSubmitApplication} size="lg"
-                  className="w-full h-16 rounded-2xl font-black text-lg shadow-2xl shadow-indigo-500/30 transition-all active:scale-[0.98]"
-                  style={{background:'linear-gradient(135deg,#4f46e5 0%,#2563eb 55%,#0891b2 100%)'}}>
+                  className="sd-on-accent w-full h-16 rounded-2xl font-black text-lg shadow-2xl shadow-navy-500/30 transition-all active:scale-[0.98]"
+                  style={{background:'var(--sd-accent)'}}>
                   <CheckCircle className="h-6 w-6 mr-2.5" />
                   Submit Application
                 </Button>
@@ -1076,7 +1096,7 @@ const StudentDashboardNew = ({ onBack }) => {
       {/* \u2500\u2500 Save success overlay \u2500\u2500 */}
       {showSuccessMessage && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50">
-          <div className="sdn-pop rounded-3xl p-8 max-w-sm mx-4 text-center shadow-2xl border border-white/10" style={{background:'rgba(15,10,40,0.85)',backdropFilter:'blur(30px)'}}>
+          <div className="sdn-pop rounded-3xl p-8 max-w-sm mx-4 text-center shadow-2xl border border-white/10" style={{background:'var(--sd-pop)',backdropFilter:'blur(30px)'}}>
             <div className="relative w-16 h-16 mx-auto mb-4">
               <div className="absolute inset-0 rounded-full bg-green-400/20" style={{animation:'sdn-pulse-ring 2s ease-out infinite'}} />
               <div className="relative w-16 h-16 rounded-2xl bg-green-500/20 flex items-center justify-center">
@@ -1092,7 +1112,7 @@ const StudentDashboardNew = ({ onBack }) => {
       {/* \u2500\u2500 Application submitted popup \u2500\u2500 */}
       {showSuccessPopup && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="sdn-pop rounded-3xl p-8 max-w-md w-full text-center shadow-2xl border border-white/10 relative" style={{background:'rgba(15,10,40,0.88)',backdropFilter:'blur(30px)'}}>
+          <div className="sdn-pop rounded-3xl p-8 max-w-md w-full text-center shadow-2xl border border-white/10 relative" style={{background:'var(--sd-pop)',backdropFilter:'blur(30px)'}}>
             <button onClick={() => setShowSuccessPopup(false)}
               className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-slate-300 hover:bg-white/20 transition-colors">
               <X className="w-4 h-4" />
@@ -1106,8 +1126,8 @@ const StudentDashboardNew = ({ onBack }) => {
             <h2 className="text-2xl font-black text-white mb-2">Application Submitted!</h2>
             <p className="text-slate-300 text-sm mb-6 leading-relaxed">Your documents have been securely submitted. Our team will review your application and reach out within 24 hours.</p>
             <Button onClick={() => setShowSuccessPopup(false)}
-              className="w-full h-11 rounded-2xl font-black"
-              style={{background:'linear-gradient(135deg,#4f46e5,#2563eb)'}}>
+              className="sd-on-accent w-full h-11 rounded-2xl font-black"
+              style={{background:'var(--sd-accent)'}}>
               Got it!
             </Button>
           </div>
@@ -1118,7 +1138,7 @@ const StudentDashboardNew = ({ onBack }) => {
       {uploadSuccessInfo && (
         <div className="fixed bottom-6 right-6 z-50 sdn-rise" style={{animationDuration:'0.35s'}}>
           <div className="flex items-start gap-3.5 rounded-2xl p-4 pr-5 shadow-2xl border border-white/10 min-w-[280px] max-w-[340px]"
-            style={{background:'rgba(10,20,50,0.92)',backdropFilter:'blur(24px)'}}>
+            style={{background:'var(--sd-pop)',backdropFilter:'blur(24px)'}}>
             <div className="relative flex-shrink-0 mt-0.5">
               <div className="absolute inset-0 rounded-full bg-emerald-400/25 animate-ping" style={{animationDuration:'1.4s'}} />
               <div className="relative w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
@@ -1143,7 +1163,7 @@ const StudentDashboardNew = ({ onBack }) => {
       {/* \u2500\u2500 Document re-upload selector \u2500\u2500 */}
       {showDocumentSelector && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="sdn-pop border border-white/10 rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col" style={{background:'rgba(15,10,40,0.88)',backdropFilter:'blur(30px)'}}>
+          <div className="sdn-pop border border-white/10 rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col" style={{background:'var(--sd-pop)',backdropFilter:'blur(30px)'}}>
             <div className="p-5 border-b border-white/10 flex-shrink-0">
               <h2 className="text-lg font-black text-white">Select Documents to Re-upload</h2>
               <p className="text-slate-400 text-xs mt-0.5">Choose which documents you want to replace</p>
@@ -1166,13 +1186,13 @@ const StudentDashboardNew = ({ onBack }) => {
                   return (
                     <div key={docType.id} onClick={() => handleDocumentTypeToggle(docType)}
                       className={`relative flex flex-col items-center gap-2 p-3 rounded-2xl border-2 cursor-pointer transition-all ${
-                        selected ? 'border-indigo-500 bg-indigo-500/15' : 'border-white/10 hover:border-indigo-400/50 hover:bg-white/5'
+                        selected ? 'border-navy-500 bg-navy-500/15' : 'border-white/10 hover:border-navy-400/50 hover:bg-white/5'
                       }`}
                     >
-                      <DocIcon className={`h-5 w-5 ${selected ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`} />
+                      <DocIcon className={`h-5 w-5 ${selected ? 'text-navy-600 dark:text-navy-400' : 'text-slate-400'}`} />
                       <span className="text-[10px] font-bold text-center leading-tight text-slate-200">{docType.label}</span>
                       {selected && (
-                        <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-indigo-600 flex items-center justify-center">
+                        <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-navy-600 flex items-center justify-center">
                           <CheckCircle className="w-2.5 h-2.5 text-white" />
                         </div>
                       )}
@@ -1184,8 +1204,8 @@ const StudentDashboardNew = ({ onBack }) => {
             <div className="p-4 border-t border-white/10 flex gap-3 flex-shrink-0">
               <Button onClick={() => setShowDocumentSelector(false)} variant="outline" className="flex-1 rounded-2xl font-bold">Cancel</Button>
               <Button onClick={handleConfirmReupload} disabled={selectedDocumentTypes.length === 0}
-                className="flex-1 rounded-2xl font-black"
-                style={{background:'linear-gradient(135deg,#4f46e5,#2563eb)'}}>
+                className="sd-on-accent flex-1 rounded-2xl font-black"
+                style={{background:'var(--sd-accent)'}}>
                 <Upload className="h-4 w-4 mr-1.5" />
                 Enable Re-upload ({selectedDocumentTypes.length})
               </Button>

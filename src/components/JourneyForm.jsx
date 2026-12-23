@@ -127,7 +127,7 @@ const JourneyForm = ({ onBack }) => {
 
             <div className="hidden sm:block sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 pointer-events-none text-center">
               <div className="text-2xl font-extrabold tracking-tight leading-none">
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-amber-600 to-rose-500">
+                <span className="text-primary dark:text-white">
                   SlotPilot
                 </span>
               </div>
@@ -140,7 +140,7 @@ const JourneyForm = ({ onBack }) => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center mb-8">
           {/* FIXED GRADIENT TEXT */}
-          <h1 className="text-4xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent">
+          <h1 className="text-4xl font-bold mb-4 text-primary dark:text-white">
             Start Your Academic Journey
           </h1>
           <p className="text-xl text-muted-foreground">
@@ -273,7 +273,7 @@ const JourneyForm = ({ onBack }) => {
               <Button 
                 onClick={handleSubmit}
                 
-                className="w-full bg-gradient-to-r from-blue-600 to-blue-500 text-white hover:opacity-90 text-lg py-3 h-auto"
+                className="w-full text-primary-foreground hover:opacity-90 text-lg py-3 h-auto bg-primary hover:bg-primary/90"
                 size="lg"
                 disabled={!isFormValid || submitting}
               >

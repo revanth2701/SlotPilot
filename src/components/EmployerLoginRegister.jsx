@@ -58,14 +58,14 @@ const EmployerLoginRegister = ({ onBack }) => {
 
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-background to-accent/20 transition-colors duration-300">
+    <div className="min-h-screen flex flex-col transition-colors duration-300 bg-background sp-glow-top">
       {/* Header Tag Added Here */}
       <header className="bg-card/80 backdrop-blur-sm border-b sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative h-16 flex items-center justify-center">
             <div className="text-center">
               <div className="text-2xl font-extrabold tracking-tight leading-none">
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-amber-600 to-rose-500">
+                <span className="text-primary dark:text-white">
                   SlotPilot
                 </span>
               </div>
@@ -82,7 +82,7 @@ const EmployerLoginRegister = ({ onBack }) => {
             <CardHeader className="text-center pb-4">
               <div className="flex flex-col items-center gap-2 mb-2">
                 <Building2 className="h-10 w-10 text-primary drop-shadow-lg" />
-                <span className="text-3xl font-extrabold bg-gradient-to-r from-primary via-blue-500 to-accent bg-clip-text text-transparent tracking-tight">
+                <span className="text-3xl font-extrabold tracking-tight text-primary dark:text-white">
                   Employer Portal
                 </span>
               </div>
@@ -145,7 +145,7 @@ const EmployerLoginRegister = ({ onBack }) => {
                 </div>
                 <Button 
                   type="submit" 
-                  className="w-full font-bold text-lg py-3 bg-gradient-to-r from-primary to-blue-600 hover:opacity-90 shadow-lg text-white"
+                  className="w-full font-bold text-lg py-3 hover:opacity-90 shadow-lg text-primary-foreground bg-primary hover:bg-primary/90"
                 >
                   {loginLoading ? (
                     <span className="flex items-center justify-center gap-2">

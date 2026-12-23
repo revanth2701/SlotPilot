@@ -26,12 +26,12 @@ const SPATIAL_CSS = `
   /* ── BREATHING GLOW for verified posts ── */
   @keyframes sp-breathe {
     0%,100% {
-      box-shadow: 0 0 20px rgba(59,130,246,0.12), 0 0 60px rgba(59,130,246,0.04), inset 0 1px 0 rgba(59,130,246,0.06);
-      border-color: rgba(59,130,246,0.30);
+      box-shadow: 0 0 20px rgba(41,74,136,0.12), 0 0 60px rgba(41,74,136,0.04), inset 0 1px 0 rgba(41,74,136,0.06);
+      border-color: rgba(41,74,136,0.30);
     }
     50% {
-      box-shadow: 0 0 35px rgba(59,130,246,0.25), 0 0 90px rgba(59,130,246,0.10), inset 0 1px 0 rgba(59,130,246,0.12);
-      border-color: rgba(59,130,246,0.50);
+      box-shadow: 0 0 35px rgba(41,74,136,0.25), 0 0 90px rgba(41,74,136,0.10), inset 0 1px 0 rgba(41,74,136,0.12);
+      border-color: rgba(41,74,136,0.50);
     }
   }
   .sp-verified-breathe { animation: sp-breathe 3s ease-in-out infinite; }
@@ -62,8 +62,8 @@ const SPATIAL_CSS = `
 
   /* ── GEM GLOW ── */
   @keyframes sp-gem-glow {
-    0%,100% { filter: drop-shadow(0 0 2px rgba(168,85,247,0.2)); }
-    50%     { filter: drop-shadow(0 0 6px rgba(168,85,247,0.4)); }
+    0%,100% { filter: drop-shadow(0 0 2px rgba(74,118,193,0.2)); }
+    50%     { filter: drop-shadow(0 0 6px rgba(74,118,193,0.4)); }
   }
   .sp-gem-glow { animation: sp-gem-glow 2.5s ease-in-out infinite; }
 
@@ -80,8 +80,8 @@ const SPATIAL_CSS = `
 
   /* ── HORIZONTAL NAV BAR ── */
   @keyframes sp-pill-glow {
-    0%,100% { box-shadow: 0 0 12px rgba(59,130,246,0.15), inset 0 1px 0 rgba(255,255,255,0.08); }
-    50%     { box-shadow: 0 0 24px rgba(59,130,246,0.30), inset 0 1px 0 rgba(255,255,255,0.12); }
+    0%,100% { box-shadow: 0 0 12px rgba(41,74,136,0.15), inset 0 1px 0 rgba(255,255,255,0.08); }
+    50%     { box-shadow: 0 0 24px rgba(41,74,136,0.30), inset 0 1px 0 rgba(255,255,255,0.12); }
   }
   .sp-pill-active { animation: sp-pill-glow 2.5s ease-in-out infinite; }
 
@@ -157,10 +157,10 @@ const POST_TYPE_STYLES = {
   },
   accommodation: {
     icon: Gem, label: "Hidden Gem / Stay",
-    badgeBg: "bg-violet-500/10", badgeText: "text-violet-600 dark:text-violet-400", badgeBorder: "border-violet-500/20",
+    badgeBg: "bg-navy-500/10", badgeText: "text-navy-600 dark:text-navy-400", badgeBorder: "border-navy-500/20",
     glow: true,
-    accentGradient: "bg-gradient-to-r from-violet-500 via-purple-400 to-violet-500",
-    avatarBg: "bg-gradient-to-br from-violet-500/20 to-purple-500/10",
+    accentGradient: "bg-gradient-to-r from-navy-500 via-navy-400 to-navy-500",
+    avatarBg: "bg-gradient-to-br from-navy-500/20 to-navy-500/10",
   },
 };
 
@@ -486,13 +486,13 @@ const Communities = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#030712] text-slate-800 dark:text-slate-200 selection:bg-blue-500/30 font-sans antialiased overflow-x-hidden transition-colors duration-500">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#030712] text-slate-800 dark:text-slate-200 selection:bg-navy-500/30 font-sans antialiased overflow-x-hidden transition-colors duration-500">
       <style>{SPATIAL_CSS}</style>
 
       {/* ── AMBIENT LIGHT LAYER ── */}
       <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-[-15%] left-[-10%] w-[55%] h-[55%] bg-blue-400/[0.06] dark:bg-blue-600/[0.07] rounded-full blur-[140px]" />
-        <div className="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] bg-violet-400/[0.05] dark:bg-violet-600/[0.05] rounded-full blur-[140px]" />
+        <div className="absolute top-[-15%] left-[-10%] w-[55%] h-[55%] bg-navy-400/[0.06] dark:bg-navy-600/[0.07] rounded-full blur-[140px]" />
+        <div className="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] bg-navy-400/[0.05] dark:bg-navy-600/[0.05] rounded-full blur-[140px]" />
         <div className="absolute top-[40%] left-[50%] w-[35%] h-[35%] bg-emerald-400/[0.03] dark:bg-emerald-600/[0.03] rounded-full blur-[120px]" />
       </div>
 
@@ -530,8 +530,8 @@ const Communities = () => {
                   className={`relative flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-400 min-h-[44px]
                     backdrop-blur-xl border
                     ${isActive
-                      ? "sp-pill-active bg-blue-500/15 dark:bg-blue-500/20 border-blue-400/40 dark:border-blue-400/50 text-blue-600 dark:text-blue-300 shadow-lg shadow-blue-500/10"
-                      : "bg-white/60 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/[0.06] text-slate-500 dark:text-slate-400 hover:bg-blue-50/80 dark:hover:bg-blue-500/[0.08] hover:border-blue-300/50 dark:hover:border-blue-400/20 hover:text-blue-600 dark:hover:text-blue-300"
+                      ? "sp-pill-active bg-navy-500/15 dark:bg-navy-500/20 border-navy-400/40 dark:border-navy-400/50 text-navy-600 dark:text-navy-300 shadow-lg shadow-navy-500/10"
+                      : "bg-white/60 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/[0.06] text-slate-500 dark:text-slate-400 hover:bg-navy-50/80 dark:hover:bg-navy-500/[0.08] hover:border-navy-300/50 dark:hover:border-navy-400/20 hover:text-navy-600 dark:hover:text-navy-300"
                     }`}
                 >
                   <TabIcon size={16} />
@@ -539,7 +539,7 @@ const Communities = () => {
                   {isActive && (
                     <motion.div
                       layoutId="activePill"
-                      className="absolute inset-0 rounded-full border-2 border-blue-400/30 dark:border-blue-400/40 pointer-events-none"
+                      className="absolute inset-0 rounded-full border-2 border-navy-400/30 dark:border-navy-400/40 pointer-events-none"
                       transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
                     />
                   )}
@@ -553,8 +553,8 @@ const Communities = () => {
             <div className="flex items-center h-12 px-4 rounded-2xl
               bg-white/80 dark:bg-slate-900/55 backdrop-blur-xl border border-slate-200 dark:border-white/[0.06]
               shadow-lg dark:shadow-none shadow-slate-200/50
-              transition-all duration-500 focus-within:border-blue-400 dark:focus-within:border-blue-500/30 focus-within:shadow-blue-100 dark:focus-within:shadow-none">
-              <Search size={16} className="text-blue-500 dark:text-blue-400/60 flex-shrink-0" />
+              transition-all duration-500 focus-within:border-navy-400 dark:focus-within:border-navy-500/30 focus-within:shadow-navy-100 dark:focus-within:shadow-none">
+              <Search size={16} className="text-navy-500 dark:text-navy-400/60 flex-shrink-0" />
               <input placeholder="Search intelligence..."
                 value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
                 className="flex-1 bg-transparent text-sm font-medium border-0 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-600 text-slate-900 dark:text-white px-3 h-full" />
@@ -589,7 +589,7 @@ const Communities = () => {
               })()}
             </div>
             <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => setShowModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-600/15 border border-blue-200 dark:border-blue-500/20 rounded-xl text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-wider hover:bg-blue-100 dark:hover:bg-blue-600/25 transition-all">
+              className="flex items-center gap-2 px-4 py-2 bg-navy-50 dark:bg-navy-600/15 border border-navy-200 dark:border-navy-500/20 rounded-xl text-navy-600 dark:text-navy-400 text-xs font-bold uppercase tracking-wider hover:bg-navy-100 dark:hover:bg-navy-600/25 transition-all">
               <Plus size={14} /> New Post
             </motion.button>
           </div>
@@ -635,17 +635,17 @@ const Communities = () => {
                 ) : filteredPosts.length === 0 ? (
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
                     className="w-full p-12 rounded-[1.75rem] bg-white/70 dark:bg-white/[0.025] backdrop-blur-[15px] border border-slate-200/80 dark:border-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_4px_24px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_4px_24px_rgba(0,0,0,0.15)] flex flex-col items-center justify-center min-h-[400px] relative overflow-hidden">
-                    <div className="absolute -top-16 -right-16 w-56 h-56 bg-blue-400/[0.06] dark:bg-blue-500/[0.07] rounded-full blur-3xl pointer-events-none" />
-                    <div className="absolute -bottom-16 -left-16 w-56 h-56 bg-violet-400/[0.05] dark:bg-violet-500/[0.06] rounded-full blur-3xl pointer-events-none" />
+                    <div className="absolute -top-16 -right-16 w-56 h-56 bg-navy-400/[0.06] dark:bg-navy-500/[0.07] rounded-full blur-3xl pointer-events-none" />
+                    <div className="absolute -bottom-16 -left-16 w-56 h-56 bg-navy-400/[0.05] dark:bg-navy-500/[0.06] rounded-full blur-3xl pointer-events-none" />
                     <motion.div animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }} className="relative mb-6">
-                      <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-blue-500/10 to-violet-500/10 border border-blue-200/50 dark:border-blue-500/10 flex items-center justify-center">
-                        <Sparkles size={36} className="text-blue-500/60 dark:text-blue-400/60" />
+                      <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-navy-500/10 to-navy-500/10 border border-navy-200/50 dark:border-navy-500/10 flex items-center justify-center">
+                        <Sparkles size={36} className="text-navy-500/60 dark:text-navy-400/60" />
                       </div>
                     </motion.div>
                     <p className="text-lg font-bold text-slate-700 dark:text-slate-300 mb-2">No posts yet</p>
                     <p className="text-slate-400 dark:text-slate-600 text-sm mb-8 text-center max-w-xs">Be the first to share your experience with the community</p>
                     <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => setShowModal(true)}
-                      className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600/90 to-violet-600/90 text-white rounded-2xl font-bold text-sm shadow-lg shadow-blue-500/20 hover:from-blue-600 hover:to-violet-600 transition-all">
+                      className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-navy-600/90 to-navy-600/90 text-white rounded-2xl font-bold text-sm shadow-lg shadow-navy-500/20 hover:from-navy-600 hover:to-navy-600 transition-all">
                       <Plus size={16} /> Create First Post
                     </motion.button>
                   </motion.div>
@@ -715,7 +715,7 @@ const Communities = () => {
                               )}
                               {post.verified && (
                                 <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }}
-                                  className="px-2.5 py-0.5 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-300 rounded-full text-[9px] font-black uppercase tracking-widest border border-blue-200 dark:border-blue-400/20 flex items-center gap-1">
+                                  className="px-2.5 py-0.5 bg-navy-50 dark:bg-navy-500/10 text-navy-600 dark:text-navy-300 rounded-full text-[9px] font-black uppercase tracking-widest border border-navy-200 dark:border-navy-400/20 flex items-center gap-1">
                                   <CheckCircle size={9} /> Certified
                                 </motion.span>
                               )}
@@ -823,17 +823,17 @@ const Communities = () => {
                               </span>
                             )}
                             {post.companionDetails.gender && (
-                              <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-50 dark:bg-violet-500/[0.06] border border-violet-200 dark:border-violet-500/15 text-violet-600 dark:text-violet-400 text-[10px] font-bold capitalize">
+                              <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-navy-50 dark:bg-navy-500/[0.06] border border-navy-200 dark:border-navy-500/15 text-navy-600 dark:text-navy-400 text-[10px] font-bold capitalize">
                                 <User size={10} /> {post.companionDetails.gender}
                               </span>
                             )}
                             {post.companionDetails.languagePreferred && (
-                              <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-500/[0.06] border border-sky-200 dark:border-sky-500/15 text-sky-600 dark:text-sky-400 text-[10px] font-bold">
+                              <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-navy-50 dark:bg-navy-500/[0.06] border border-navy-200 dark:border-navy-500/15 text-navy-600 dark:text-navy-400 text-[10px] font-bold">
                                 <Globe size={10} /> {post.companionDetails.languagePreferred}
                               </span>
                             )}
                             {post.companionDetails.email && (
-                              <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-pink-50 dark:bg-pink-500/[0.06] border border-pink-200 dark:border-pink-500/15 text-pink-600 dark:text-pink-400 text-[10px] font-bold">
+                              <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-navy-50 dark:bg-navy-500/[0.06] border border-navy-200 dark:border-navy-500/15 text-navy-600 dark:text-navy-400 text-[10px] font-bold">
                                 <Mail size={10} /> {post.companionDetails.email}
                               </span>
                             )}
@@ -848,7 +848,7 @@ const Communities = () => {
                           <div className="ml-[52px] mt-3.5">
                             <a
                               href={`mailto:${post.companionDetails.email}?subject=Travel Companion - ${post.companionDetails.destination || "your destination"}&body=Hi%2C%20I%20saw%20your%20post%20on%20SlotPilot%20looking%20for%20a%20travel%20companion.%20I%27d%20love%20to%20connect!`}
-                              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold shadow-lg shadow-amber-500/20 hover:from-amber-400 hover:to-orange-400 transition-all hover:-translate-y-0.5 active:scale-95"
+                              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-primary-foreground text-xs font-bold shadow-lg shadow-primary/20 transition-all hover:-translate-y-0.5 active:scale-95 bg-primary hover:bg-primary/90"
                             >
                               <Mail size={13} /> Connect with this Traveler <span className="text-amber-100/80 text-[11px]">→</span>
                             </a>
@@ -894,7 +894,7 @@ const Communities = () => {
                                         });
                                       } catch (err) { console.error(err); }
                                     }}
-                                    className="w-full text-center text-[11px] text-slate-500 dark:text-slate-500 hover:text-violet-600 dark:hover:text-violet-400 transition-colors cursor-pointer leading-relaxed py-1.5 px-3 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-500/[0.06]"
+                                    className="w-full text-center text-[11px] text-slate-500 dark:text-slate-500 hover:text-navy-600 dark:hover:text-navy-400 transition-colors cursor-pointer leading-relaxed py-1.5 px-3 rounded-lg hover:bg-navy-50 dark:hover:bg-navy-500/[0.06]"
                                   >
                                     <span className="flex items-center justify-center gap-1.5">
                                       <RefreshCcw size={11} />
@@ -914,7 +914,7 @@ const Communities = () => {
                               {!pStatus && (
                                 <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }}
                                   disabled={bookingPostId === post.id} onClick={() => handleSecureRoom(post)}
-                                  className="w-full py-3 bg-gradient-to-r from-violet-600/80 to-blue-600/80 hover:from-violet-500/90 hover:to-blue-500/90 text-white rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border border-violet-500/20 backdrop-blur-sm transition-all disabled:opacity-50 shadow-md shadow-violet-500/10">
+                                  className="w-full py-3 bg-gradient-to-r from-navy-600/80 to-navy-600/80 hover:from-navy-500/90 hover:to-navy-500/90 text-white rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border border-navy-500/20 backdrop-blur-sm transition-all disabled:opacity-50 shadow-md shadow-navy-500/10">
                                   {bookingPostId === post.id ? <Loader2 size={14} className="animate-spin" /> : <DollarSign size={14} />}
                                   Arrange via SlotPilot (Paid)
                                 </motion.button>
@@ -943,7 +943,7 @@ const Communities = () => {
 
       {/* ── FAB (mobile only) ── */}
       <motion.button whileHover={{ scale: 1.1, rotate: 90 }} whileTap={{ scale: 0.9 }} onClick={() => setShowModal(true)}
-        className="fixed bottom-8 right-8 w-16 h-16 bg-gradient-to-br from-blue-500 to-violet-600 rounded-2xl shadow-[0_16px_40px_rgba(59,130,246,0.25)] flex items-center justify-center text-white z-50 group overflow-hidden md:hidden">
+        className="fixed bottom-8 right-8 w-16 h-16 rounded-2xl shadow-[0_16px_40px_rgba(41,74,136,0.25)] flex items-center justify-center text-primary-foreground z-50 group overflow-hidden md:hidden bg-primary hover:bg-primary/90">
         <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
         <Plus size={28} className="relative z-10" />
       </motion.button>
@@ -975,7 +975,7 @@ const Communities = () => {
                 <>
                   <div className="absolute -top-24 -left-24 w-56 h-56 bg-emerald-400/25 dark:bg-emerald-500/15 rounded-full blur-[90px] pointer-events-none" />
                   <div className="absolute -bottom-20 -right-20 w-48 h-48 bg-teal-400/20 dark:bg-teal-600/12 rounded-full blur-[80px] pointer-events-none" />
-                  <div className="absolute top-1/3 right-0 w-36 h-36 bg-cyan-400/10 dark:bg-cyan-600/08 rounded-full blur-[60px] pointer-events-none" />
+                  <div className="absolute top-1/3 right-0 w-36 h-36 bg-navy-400/10 dark:bg-navy-600/08 rounded-full blur-[60px] pointer-events-none" />
                 </>
               ) : activeTab === "companion" ? (
                 <>
@@ -984,8 +984,8 @@ const Communities = () => {
                 </>
               ) : (
                 <>
-                  <div className="absolute -top-24 -right-24 w-48 h-48 bg-violet-400/20 dark:bg-violet-600/15 rounded-full blur-[80px] pointer-events-none" />
-                  <div className="absolute -bottom-20 -left-20 w-44 h-44 bg-purple-400/15 dark:bg-purple-600/10 rounded-full blur-[70px] pointer-events-none" />
+                  <div className="absolute -top-24 -right-24 w-48 h-48 bg-navy-400/20 dark:bg-navy-600/15 rounded-full blur-[80px] pointer-events-none" />
+                  <div className="absolute -bottom-20 -left-20 w-44 h-44 bg-navy-400/15 dark:bg-navy-600/10 rounded-full blur-[70px] pointer-events-none" />
                 </>
               )}
 
@@ -1005,7 +1005,7 @@ const Communities = () => {
                     className={`p-3 rounded-2xl shadow-lg ${activeTab === "companion"
                       ? "bg-gradient-to-br from-amber-400 to-orange-500 shadow-amber-500/25"
                       : activeTab === "accommodation"
-                        ? "bg-gradient-to-br from-violet-400 to-purple-600 shadow-violet-500/25"
+                        ? "bg-gradient-to-br from-navy-400 to-navy-600 shadow-navy-500/25"
                         : "bg-gradient-to-br from-emerald-400 to-teal-600 shadow-emerald-500/25"
                     }`}>
                     {(() => { const I = POST_TYPE_STYLES[activeTab].icon; return <I size={22} className="text-white" />; })()}
@@ -1276,13 +1276,13 @@ const Communities = () => {
                     /* ═══ ACCOMMODATION FORM ═══ */
                     <>
                       <input placeholder="Headline"
-                        className="w-full bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] p-4 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 dark:focus:border-blue-500/30 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-700 font-bold text-sm text-slate-900 dark:text-white"
+                        className="w-full bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] p-4 rounded-xl focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400 dark:focus:border-navy-500/30 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-700 font-bold text-sm text-slate-900 dark:text-white"
                         value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} />
                       <input placeholder="Country / Region"
-                        className="w-full bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] p-4 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 dark:focus:border-blue-500/30 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-700 text-sm text-slate-900 dark:text-white"
+                        className="w-full bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] p-4 rounded-xl focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400 dark:focus:border-navy-500/30 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-700 text-sm text-slate-900 dark:text-white"
                         value={formData.country} onChange={e => setFormData({ ...formData, country: e.target.value })} />
                       <textarea placeholder="Share your intelligence..." rows={3}
-                        className="w-full bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] p-4 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 dark:focus:border-blue-500/30 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-700 resize-none text-sm text-slate-900 dark:text-white"
+                        className="w-full bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] p-4 rounded-xl focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400 dark:focus:border-navy-500/30 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-700 resize-none text-sm text-slate-900 dark:text-white"
                         value={formData.content} onChange={e => setFormData({ ...formData, content: e.target.value })} />
                     </>
                   )}
@@ -1294,8 +1294,8 @@ const Communities = () => {
                       ${activeTab === "companion"
                         ? "bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-400 hover:via-orange-400 hover:to-amber-400 shadow-amber-600/20"
                         : activeTab === "accommodation"
-                          ? "bg-gradient-to-r from-violet-500 via-purple-600 to-violet-500 hover:from-violet-400 hover:via-purple-500 hover:to-violet-400 shadow-violet-600/20"
-                          : "bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-500 hover:via-indigo-500 hover:to-violet-500 shadow-blue-600/20"
+                          ? "bg-gradient-to-r from-navy-500 via-navy-600 to-navy-500 hover:from-navy-400 hover:via-navy-500 hover:to-navy-400 shadow-navy-600/20"
+                          : "bg-gradient-to-r from-navy-600 via-navy-600 to-navy-600 hover:from-navy-500 hover:via-navy-500 hover:to-navy-500 shadow-navy-600/20"
                       } text-white disabled:opacity-40 disabled:cursor-not-allowed`}>
                     {isSubmitting ? <Loader2 className="animate-spin" size={16} /> : <><Send size={14} /> {activeTab === "companion" ? "Submit Request" : activeTab === "accommodation" ? "Share Gem" : "Submit Experience"}</> }
                   </motion.button>
@@ -1391,8 +1391,8 @@ const Communities = () => {
                 p-8"
             >
               {/* Decorative gradient blobs */}
-              <div className="absolute -top-20 -right-20 w-40 h-40 bg-violet-400/20 dark:bg-violet-600/15 rounded-full blur-[60px] pointer-events-none" />
-              <div className="absolute -bottom-16 -left-16 w-36 h-36 bg-blue-400/15 dark:bg-blue-600/10 rounded-full blur-[50px] pointer-events-none" />
+              <div className="absolute -top-20 -right-20 w-40 h-40 bg-navy-400/20 dark:bg-navy-600/15 rounded-full blur-[60px] pointer-events-none" />
+              <div className="absolute -bottom-16 -left-16 w-36 h-36 bg-navy-400/15 dark:bg-navy-600/10 rounded-full blur-[50px] pointer-events-none" />
 
               {/* Close button */}
               {!contactSubmitting && !contactSubmitted && (
@@ -1419,8 +1419,8 @@ const Communities = () => {
                         <path className="sp-check-mark" fill="none" stroke="url(#successGrad)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
                         <defs>
                           <linearGradient id="successGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="#8b5cf6" />
-                            <stop offset="100%" stopColor="#3b82f6" />
+                            <stop offset="0%" stopColor="#4a76c1" />
+                            <stop offset="100%" stopColor="#4a76c1" />
                           </linearGradient>
                         </defs>
                       </svg>
@@ -1435,8 +1435,8 @@ const Communities = () => {
                   <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -20 }}>
                     {/* Header */}
                     <div className="relative flex items-center gap-3 mb-7">
-                      <div className="p-2.5 rounded-xl bg-gradient-to-br from-violet-500/15 to-blue-500/15 border border-violet-500/20">
-                        <Home size={18} className="text-violet-500 dark:text-violet-400" />
+                      <div className="p-2.5 rounded-xl bg-gradient-to-br from-navy-500/15 to-navy-500/15 border border-navy-500/20">
+                        <Home size={18} className="text-navy-500 dark:text-navy-400" />
                       </div>
                       <div>
                         <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">Concierge Contact Details</h2>
@@ -1456,7 +1456,7 @@ const Communities = () => {
                           type="text" placeholder="Full Name" autoFocus
                           value={contactInfo.name}
                           onChange={(e) => setContactInfo({ ...contactInfo, name: e.target.value })}
-                          className="w-full bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] pl-11 pr-4 py-3.5 rounded-xl focus:ring-2 focus:ring-violet-500/20 focus:border-violet-400 dark:focus:border-violet-500/30 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-700 text-sm font-medium text-slate-900 dark:text-white"
+                          className="w-full bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] pl-11 pr-4 py-3.5 rounded-xl focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400 dark:focus:border-navy-500/30 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-700 text-sm font-medium text-slate-900 dark:text-white"
                         />
                       </div>
 
@@ -1469,7 +1469,7 @@ const Communities = () => {
                           type="email" placeholder="Email Address"
                           value={contactInfo.email}
                           onChange={(e) => setContactInfo({ ...contactInfo, email: e.target.value })}
-                          className="w-full bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] pl-11 pr-4 py-3.5 rounded-xl focus:ring-2 focus:ring-violet-500/20 focus:border-violet-400 dark:focus:border-violet-500/30 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-700 text-sm font-medium text-slate-900 dark:text-white"
+                          className="w-full bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] pl-11 pr-4 py-3.5 rounded-xl focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400 dark:focus:border-navy-500/30 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-700 text-sm font-medium text-slate-900 dark:text-white"
                         />
                       </div>
 
@@ -1482,7 +1482,7 @@ const Communities = () => {
                           type="tel" placeholder="+91 98765 43210"
                           value={contactInfo.phone}
                           onChange={(e) => setContactInfo({ ...contactInfo, phone: e.target.value })}
-                          className="w-full bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] pl-11 pr-4 py-3.5 rounded-xl focus:ring-2 focus:ring-violet-500/20 focus:border-violet-400 dark:focus:border-violet-500/30 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-700 text-sm font-medium text-slate-900 dark:text-white"
+                          className="w-full bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] pl-11 pr-4 py-3.5 rounded-xl focus:ring-2 focus:ring-navy-500/20 focus:border-navy-400 dark:focus:border-navy-500/30 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-700 text-sm font-medium text-slate-900 dark:text-white"
                         />
                       </div>
 
@@ -1496,9 +1496,9 @@ const Communities = () => {
                         disabled={!contactInfo.name || !contactInfo.email || !contactInfo.phone || contactSubmitting}
                         type="submit"
                         className="w-full py-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 uppercase tracking-wider mt-1 transition-all
-                          bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500
-                          text-white shadow-lg shadow-violet-600/15
-                          disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:from-violet-600 disabled:hover:to-blue-600"
+                          bg-gradient-to-r from-navy-600 to-navy-600 hover:from-navy-500 hover:to-navy-500
+                          text-white shadow-lg shadow-navy-600/15
+                          disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:from-navy-600 disabled:hover:to-navy-600"
                       >
                         {contactSubmitting ? (
                           <Loader2 className="animate-spin" size={16} />

@@ -1,18 +1,19 @@
 /* DS-160 form. Everything is scoped under .ds160 so the rest of the site is unaffected.
-   Matches the SlotPilot site: Inter, navy primary (--primary 215 85% 25%), the amber → rose
+   Matches the SlotPilot site: Inter, navy primary in light mode and gold in dark mode, the gold
    gradient only on the logo and the progress bar. Follows the site's dark mode (html.dark). */
 .ds160 {
-  --b1: #d97706;               /* amber-600 */
-  --b2: #f43f5e;               /* rose-500 */
+  --b1: #e9a50c;               /* SlotPilot gold */
+  --b2: #f7c948;
   --brand: linear-gradient(135deg, var(--b1), var(--b2));
-  --primary: #0a3776;          /* site primary: hsl(215 85% 25%) */
-  --primary-hover: #0c4594;
-  --primary-soft: #eef3fb;
+  --primary: #0a2f63;          /* site primary: SlotPilot navy */
+  --primary-hover: #294a88;
+  --primary-soft: #eef3fa;
+  --on-primary: #ffffff;
   --navy: #0b2a55;
   --ink: #0f172a;
   --muted: #64748b;
   --line: #e2e8f0;
-  --bg: #f5f6fa;
+  --bg: #f7f9fc;
   --card: #ffffff;
   --soft: #f3f6fb;             /* cool tint */
   --field: #ffffff;
@@ -20,7 +21,7 @@
   --ok-soft: #ecfdf3;
   --err: #dc2626;
   --err-soft: #fef2f2;
-  --ring: 0 0 0 4px rgba(10, 55, 118, .14);
+  --ring: 0 0 0 4px rgba(10, 47, 99, .14);
   --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -12px rgba(15, 23, 42, .12);
   --shadow-lg: 0 20px 50px -20px rgba(15, 23, 42, .35);
   min-height: 100vh;
@@ -35,14 +36,16 @@ html.dark .ds160 {
   --navy: #e2e8f0;
   --ink: #e5e7eb;
   --muted: #94a3b8;
-  --line: #273449;
-  --bg: #0b1220;
-  --card: #111a2c;
-  --soft: #15203a;
-  --primary: #5b8def;
-  --primary-hover: #7aa4f3;
-  --primary-soft: #16233f;
-  --field: #0e1627;
+  --line: #1f2a40;
+  --bg: #080e1a;
+  --card: #0d1422;
+  --soft: #121b2e;
+  --primary: #f5b52e;
+  --primary-hover: #f7c948;
+  --primary-soft: rgba(245, 181, 46, .10);
+  --on-primary: #0a1120;
+  --ring: 0 0 0 4px rgba(245, 181, 46, .18);
+  --field: #0a1120;
   --ok-soft: #0f2a1d;
   --err-soft: #2a1215;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -12px rgba(0, 0, 0, .6);
@@ -82,7 +85,7 @@ html.dark .ds160 {
 .ds160 .ds-step.done { color: var(--ink); }
 .ds160 .ds-step.done .ds-step-icon { background: var(--primary-soft); border-color: transparent; color: var(--primary); }
 .ds160 .ds-step.current { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
-.ds160 .ds-step.current .ds-step-icon { background: var(--primary); border-color: transparent; color: #fff; }
+.ds160 .ds-step.current .ds-step-icon { background: var(--primary); border-color: transparent; color: var(--on-primary); }
 .ds160 .ds-trust { display: flex; gap: 8px; align-items: flex-start; margin: 12px 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--bg); color: var(--muted); font-size: 12px; line-height: 1.45; }
 .ds160 .ds-trust svg { flex: none; margin-top: 1px; color: var(--primary); }
 .ds160 .ds-help-link { display: flex; gap: 8px; align-items: flex-start; margin: 8px 10px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.45; text-decoration: none; word-break: break-word; }
@@ -100,7 +103,7 @@ html.dark .ds160 {
 .ds160 .ds-consent.on { border-color: color-mix(in srgb, var(--primary) 45%, var(--line)); background: var(--primary-soft); }
 .ds160 .ds-consent input { position: absolute; opacity: 0; pointer-events: none; }
 .ds160 .ds-consent-box { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; color: transparent; background: var(--card); transition: all .15s; }
-.ds160 .ds-consent.on .ds-consent-box { background: var(--primary); border-color: var(--primary); color: #fff; }
+.ds160 .ds-consent.on .ds-consent-box { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .ds160 .ds-consent input:focus-visible + .ds-consent-box { box-shadow: var(--ring); }
 .ds160 .ds-consent a { color: var(--primary); font-weight: 600; }
 .ds160 .ds-btn.primary[aria-disabled="true"] { opacity: .55; }
@@ -176,7 +179,7 @@ html.dark .ds160 {
 .ds160 .dsl { display: flex; flex-direction: column; gap: 12px; }
 .ds160 .dsl-item { border-radius: 16px; padding: 14px; background: var(--soft); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; animation: ds-in .3s ease-out; }
 .ds160 .dsl-head { display: flex; align-items: center; gap: 10px; }
-.ds160 .dsl-num { width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.ds160 .dsl-num { width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: 13px; font-weight: 700; display: grid; place-items: center; }
 .ds160 .dsl-title { font-weight: 700; color: var(--navy); flex: 1; }
 .ds160 .dsl-remove { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 3px 12px; font-size: 13px; }
 .ds160 .dsl-remove:hover { color: var(--err); border-color: var(--err); }
@@ -199,7 +202,7 @@ html.dark .ds160 {
 /* ---------- buttons + action bar ---------- */
 .ds160 .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 12px; font-weight: 700; border: 1.5px solid transparent; transition: transform .15s, box-shadow .15s, background .15s, opacity .15s; white-space: nowrap; }
 .ds160 .ds-btn.small { min-height: 34px; padding: 0 14px; font-size: 13px; }
-.ds160 .ds-btn.primary { background: var(--primary); color: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+.ds160 .ds-btn.primary { background: var(--primary); color: var(--on-primary); box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
 .ds160 .ds-btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
 .ds160 .ds-btn.ghost { background: var(--card); border-color: var(--line); color: var(--ink); }
 .ds160 .ds-btn.ghost:hover:not(:disabled) { border-color: color-mix(in srgb, var(--primary) 40%, var(--line)); background: var(--soft); }

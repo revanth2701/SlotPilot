@@ -38,6 +38,12 @@ export default {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
         },
+        // SlotPilot navy: replaces Tailwind's blue / indigo / violet / purple / sky shades across the
+        // site so every accent belongs to the brand. 900 is the logo navy (#0a2f63).
+        navy: {
+          50: "#f1f5fb", 100: "#e1e9f6", 200: "#c6d6ee", 300: "#9db9e2", 400: "#6e95d2",
+          500: "#4a76c1", 600: "#335ca6", 700: "#294a88", 800: "#213d6f", 900: "#0a2f63", 950: "#061b3b",
+        },
         gold: {
           DEFAULT: "hsl(var(--gold))",
           foreground: "hsl(var(--gold-foreground))",

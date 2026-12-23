@@ -246,9 +246,9 @@ const StudentLoginRegister = ({ onBack, onLogin }) => {
     {/* ── Check Mail Modal ── */}
     {showCheckMailModal && (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-sm p-8 flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-200">
-          <div className="flex items-center justify-center w-16 h-16 rounded-full bg-blue-50 dark:bg-blue-500/10 border-2 border-blue-200 dark:border-blue-500/30">
-            <Mail className="h-8 w-8 text-blue-500" />
+        <div className="bg-white dark:bg-card rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-sm p-8 flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="flex items-center justify-center w-16 h-16 rounded-full bg-navy-50 dark:bg-navy-500/10 border-2 border-navy-200 dark:border-navy-500/30">
+            <Mail className="h-8 w-8 text-navy-500" />
           </div>
           <div className="space-y-1.5">
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">Check Your Email</h2>
@@ -260,14 +260,14 @@ const StudentLoginRegister = ({ onBack, onLogin }) => {
           <button
             type="button"
             onClick={() => { setShowCheckMailModal(false); setActiveTab("login"); }}
-            className="mt-2 w-full h-11 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-semibold text-sm transition-colors"
+            className="mt-2 w-full h-11 rounded-xl bg-navy-500 hover:bg-navy-600 text-white font-semibold text-sm transition-colors"
           >
             Got it, go to Sign In
           </button>
         </div>
       </div>
     )}
-    <div className="min-h-screen bg-gradient-to-br from-background to-secondary/20 flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background sp-glow-top">
       <div className="w-full max-w-lg">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
@@ -275,7 +275,7 @@ const StudentLoginRegister = ({ onBack, onLogin }) => {
               <GraduationCap className="h-8 w-8 text-primary" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent mb-2">
+          <h1 className="text-3xl font-bold mb-2 text-primary dark:text-white">
             Student Portal
           </h1>
           <p className="text-muted-foreground text-lg">

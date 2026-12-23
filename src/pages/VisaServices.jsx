@@ -368,43 +368,43 @@ const VisaServices = () => {
       <style>{`
         /* ── Theme-Adaptive Glassmorphism ── */
         .vs-page-bg {
-          background: linear-gradient(135deg, #f0f4ff 0%, #e8eeff 35%, #f5f0ff 65%, #f0f4ff 100%);
+          background: linear-gradient(160deg, #f7f9fc 0%, #eef3fa 45%, #f8fafc 100%);
           min-height: 100vh; position: relative; overflow: hidden;
         }
         .dark .vs-page-bg {
-          background: linear-gradient(135deg, #0a0e1a 0%, #0d1330 35%, #101840 65%, #0a0e1a 100%);
+          background: radial-gradient(70% 45% at 50% 0%, rgba(41,74,136,0.30), transparent 70%), linear-gradient(160deg, #050b18 0%, #08122a 50%, #050b18 100%);
         }
         .vs-page-bg::before {
           content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
           background:
-            radial-gradient(ellipse 800px 600px at 20% 10%, rgba(59,130,246,0.06), transparent),
-            radial-gradient(ellipse 600px 500px at 80% 80%, rgba(139,92,246,0.05), transparent),
-            radial-gradient(ellipse 400px 400px at 50% 50%, rgba(99,102,241,0.04), transparent);
+            radial-gradient(ellipse 800px 600px at 20% 10%, rgba(41,74,136,0.06), transparent),
+            radial-gradient(ellipse 600px 500px at 80% 80%, rgba(41,74,136,0.05), transparent),
+            radial-gradient(ellipse 400px 400px at 50% 50%, rgba(41,74,136,0.04), transparent);
         }
         .dark .vs-page-bg::before {
           background:
-            radial-gradient(ellipse 800px 600px at 20% 10%, rgba(59,130,246,0.08), transparent),
-            radial-gradient(ellipse 600px 500px at 80% 80%, rgba(99,102,241,0.06), transparent),
-            radial-gradient(ellipse 400px 400px at 50% 50%, rgba(139,92,246,0.04), transparent);
+            radial-gradient(ellipse 800px 600px at 20% 10%, rgba(41,74,136,0.08), transparent),
+            radial-gradient(ellipse 600px 500px at 80% 80%, rgba(41,74,136,0.06), transparent),
+            radial-gradient(ellipse 400px 400px at 50% 50%, rgba(41,74,136,0.04), transparent);
         }
 
         /* Orbs */
         .vs-orb { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(80px); z-index: 0; }
         .vs-orb-1 { width: 500px; height: 500px; top: -120px; left: -100px;
-          background: radial-gradient(circle, rgba(59,130,246,0.10), transparent 70%);
+          background: radial-gradient(circle, rgba(41,74,136,0.10), transparent 70%);
           animation: vs-orb-drift 12s ease-in-out infinite alternate; }
         .vs-orb-2 { width: 400px; height: 400px; bottom: -80px; right: -60px;
-          background: radial-gradient(circle, rgba(139,92,246,0.08), transparent 70%);
+          background: radial-gradient(circle, rgba(41,74,136,0.08), transparent 70%);
           animation: vs-orb-drift 15s ease-in-out infinite alternate-reverse; }
         .vs-orb-3 { width: 300px; height: 300px; top: 40%; left: 60%;
-          background: radial-gradient(circle, rgba(6,182,212,0.06), transparent 70%);
+          background: radial-gradient(circle, rgba(74,118,193,0.06), transparent 70%);
           animation: vs-orb-drift 10s ease-in-out infinite alternate; }
         .vs-orb-4 { width: 250px; height: 250px; top: 20%; right: 10%;
           background: radial-gradient(circle, rgba(244,114,182,0.06), transparent 70%);
           animation: vs-orb-drift 18s ease-in-out infinite alternate; }
-        .dark .vs-orb-1 { background: radial-gradient(circle, rgba(59,130,246,0.15), transparent 70%); }
-        .dark .vs-orb-2 { background: radial-gradient(circle, rgba(139,92,246,0.12), transparent 70%); }
-        .dark .vs-orb-3 { background: radial-gradient(circle, rgba(6,182,212,0.08), transparent 70%); }
+        .dark .vs-orb-1 { background: radial-gradient(circle, rgba(41,74,136,0.15), transparent 70%); }
+        .dark .vs-orb-2 { background: radial-gradient(circle, rgba(41,74,136,0.12), transparent 70%); }
+        .dark .vs-orb-3 { background: radial-gradient(circle, rgba(74,118,193,0.08), transparent 70%); }
         .dark .vs-orb-4 { background: radial-gradient(circle, rgba(244,114,182,0.08), transparent 70%); }
         @keyframes vs-orb-drift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(30px,-20px) scale(1.05); } }
 
@@ -451,16 +451,16 @@ const VisaServices = () => {
           -webkit-mask-composite: xor; mask-composite: exclude;
         }
         .vs-glass-card:hover::before {
-          background: linear-gradient(135deg, rgba(59,130,246,0.5), rgba(139,92,246,0.5), rgba(6,182,212,0.5));
+          background: linear-gradient(135deg, rgba(41,74,136,0.5), rgba(41,74,136,0.5), rgba(74,118,193,0.5));
         }
         .vs-glass-card:hover {
           transform: translateY(-10px) scale(1.02);
-          box-shadow: 0 24px 60px rgba(59,130,246,0.12), 0 0 40px rgba(99,102,241,0.06), inset 0 1px 0 rgba(255,255,255,0.9);
-          border-color: rgba(59,130,246,0.25);
+          box-shadow: 0 24px 60px rgba(41,74,136,0.12), 0 0 40px rgba(41,74,136,0.06), inset 0 1px 0 rgba(255,255,255,0.9);
+          border-color: rgba(41,74,136,0.25);
         }
         .dark .vs-glass-card:hover {
-          box-shadow: 0 24px 60px rgba(0,0,0,0.35), 0 0 40px rgba(59,130,246,0.10), inset 0 1px 0 rgba(255,255,255,0.06);
-          border-color: rgba(59,130,246,0.2);
+          box-shadow: 0 24px 60px rgba(0,0,0,0.35), 0 0 40px rgba(41,74,136,0.10), inset 0 1px 0 rgba(255,255,255,0.06);
+          border-color: rgba(41,74,136,0.2);
         }
         .vs-glass-card:active { transform: translateY(-2px) scale(0.99); }
 
@@ -478,13 +478,13 @@ const VisaServices = () => {
 
         /* Badges */
         .vs-cyber-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid; }
-        .vs-cyber-badge--blue { background: rgba(59,130,246,0.10); color: #2563eb; border-color: rgba(59,130,246,0.20); }
+        .vs-cyber-badge--blue { background: rgba(41,74,136,0.10); color: #335ca6; border-color: rgba(41,74,136,0.20); }
         .vs-cyber-badge--green { background: rgba(34,197,94,0.10); color: #16a34a; border-color: rgba(34,197,94,0.20); }
-        .vs-cyber-badge--violet { background: rgba(139,92,246,0.10); color: #7c3aed; border-color: rgba(139,92,246,0.20); }
+        .vs-cyber-badge--violet { background: rgba(41,74,136,0.10); color: #335ca6; border-color: rgba(41,74,136,0.20); }
         .vs-cyber-badge--amber { background: rgba(245,158,11,0.10); color: #d97706; border-color: rgba(245,158,11,0.20); }
-        .dark .vs-cyber-badge--blue { color: #60a5fa; }
+        .dark .vs-cyber-badge--blue { color: #6e95d2; }
         .dark .vs-cyber-badge--green { color: #4ade80; }
-        .dark .vs-cyber-badge--violet { color: #a78bfa; }
+        .dark .vs-cyber-badge--violet { color: #6e95d2; }
         .dark .vs-cyber-badge--amber { color: #fbbf24; }
 
         /* Visa requirement ribbon */
@@ -496,8 +496,8 @@ const VisaServices = () => {
           box-shadow: 0 3px 12px rgba(0,0,0,0.15);
           backdrop-filter: blur(8px);
         }
-        .vs-visa-ribbon--required { background: rgba(59,130,246,0.9); color: #fff; }
-        .vs-visa-ribbon--evisa { background: rgba(139,92,246,0.9); color: #fff; }
+        .vs-visa-ribbon--required { background: rgba(71,85,105,0.92); color: #fff; }
+        .vs-visa-ribbon--evisa { background: rgba(10,47,99,0.92); color: #fff; }
         .vs-visa-ribbon--free { background: rgba(34,197,94,0.9); color: #fff; }
         .vs-visa-ribbon--arrival { background: rgba(245,158,11,0.9); color: #fff; }
 
@@ -532,8 +532,8 @@ const VisaServices = () => {
           background: rgba(15,23,42,0.6); border-color: rgba(148,163,184,0.08); box-shadow: none;
         }
         .vs-command-bar:focus-within {
-          border-color: rgba(59,130,246,0.4);
-          box-shadow: 0 0 0 4px rgba(59,130,246,0.08), 0 8px 30px rgba(59,130,246,0.12);
+          border-color: rgba(41,74,136,0.4);
+          box-shadow: 0 0 0 4px rgba(41,74,136,0.08), 0 8px 30px rgba(41,74,136,0.12);
         }
 
         /* Icon Pulse */
@@ -547,7 +547,7 @@ const VisaServices = () => {
         /* CTA button glow */
         .vs-cta-btn {
           position: relative; overflow: hidden;
-          background: linear-gradient(135deg,#3b82f6,#6366f1,#7c3aed);
+          background: linear-gradient(135deg,#4a76c1,#4a76c1,#335ca6);
           background-size: 200% auto;
           border: none; color: #fff; font-weight: 700;
           border-radius: 0.875rem; padding: 0.875rem 1.5rem;
@@ -558,7 +558,7 @@ const VisaServices = () => {
         }
         .vs-cta-btn:hover {
           transform: translateY(-2px);
-          box-shadow: 0 12px 30px rgba(59,130,246,0.3), 0 0 20px rgba(99,102,241,0.15);
+          box-shadow: 0 12px 30px rgba(41,74,136,0.3), 0 0 20px rgba(41,74,136,0.15);
         }
         .vs-cta-btn:active { transform: translateY(1px); }
         .vs-cta-btn::after {
@@ -571,7 +571,7 @@ const VisaServices = () => {
         /* Apply Button */
         .vs-apply-btn {
           position: relative; overflow: hidden;
-          background: linear-gradient(135deg,#3b82f6,#6366f1,#7c3aed);
+          background: linear-gradient(135deg,#4a76c1,#4a76c1,#335ca6);
           background-size: 200% auto;
           border:none; color:#fff; font-weight:700; border-radius:0.875rem;
           padding:0.875rem 1.5rem; cursor:pointer; width:100%; font-size:0.95rem;
@@ -581,7 +581,7 @@ const VisaServices = () => {
         }
         .vs-apply-btn:hover {
           transform:translateY(-2px);
-          box-shadow:0 12px 30px rgba(59,130,246,0.3), 0 0 20px rgba(99,102,241,0.15);
+          box-shadow:0 12px 30px rgba(41,74,136,0.3), 0 0 20px rgba(41,74,136,0.15);
         }
         .vs-apply-btn:active { transform:translateY(1px); }
 
@@ -594,8 +594,8 @@ const VisaServices = () => {
           transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.3s ease;
         }
         .dark .vs-detail-glass { background: rgba(15,23,42,0.5); border-color: rgba(148,163,184,0.08); box-shadow: none; }
-        .vs-detail-glass:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(59,130,246,0.10); border-color: rgba(59,130,246,0.20); }
-        .dark .vs-detail-glass:hover { box-shadow: 0 20px 50px rgba(0,0,0,0.3), 0 0 30px rgba(59,130,246,0.06); border-color: rgba(59,130,246,0.18); }
+        .vs-detail-glass:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(41,74,136,0.10); border-color: rgba(41,74,136,0.20); }
+        .dark .vs-detail-glass:hover { box-shadow: 0 20px 50px rgba(0,0,0,0.3), 0 0 30px rgba(41,74,136,0.06); border-color: rgba(41,74,136,0.18); }
 
         /* Hero Overlay */
         .vs-hero-overlay { position: absolute; left:0; right:0; bottom:0; height:60%; background: linear-gradient(180deg, transparent 0%, rgba(15,23,42,0.80) 100%); pointer-events: none; }
@@ -616,7 +616,7 @@ const VisaServices = () => {
           transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
         .dark .vs-stat-card { background: rgba(15,23,42,0.4); border-color: rgba(148,163,184,0.08); }
-        .vs-stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(59,130,246,0.08); }
+        .vs-stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(41,74,136,0.08); }
 
         /* Detail hero parallax-like */
         @keyframes vs-detail-hero-zoom { 0% { transform: scale(1.1); } 100% { transform: scale(1); } }
@@ -642,24 +642,24 @@ const VisaServices = () => {
               {/* ── Hero Section ── */}
               <div className="text-center mb-10 relative">
                 {/* Decorative floating sparkles */}
-                <Sparkles className="vs-sparkle absolute top-4 left-[15%] w-5 h-5 text-blue-400/40 hidden sm:block" style={{ animationDelay: '0s' }} />
-                <Sparkles className="vs-sparkle absolute top-16 right-[12%] w-4 h-4 text-violet-400/40 hidden sm:block" style={{ animationDelay: '1s' }} />
-                <Sparkles className="vs-sparkle absolute bottom-8 left-[25%] w-3 h-3 text-cyan-400/40 hidden sm:block" style={{ animationDelay: '2s' }} />
+                <Sparkles className="vs-sparkle absolute top-4 left-[15%] w-5 h-5 text-navy-400/40 hidden sm:block" style={{ animationDelay: '0s' }} />
+                <Sparkles className="vs-sparkle absolute top-16 right-[12%] w-4 h-4 text-navy-400/40 hidden sm:block" style={{ animationDelay: '1s' }} />
+                <Sparkles className="vs-sparkle absolute bottom-8 left-[25%] w-3 h-3 text-navy-400/40 hidden sm:block" style={{ animationDelay: '2s' }} />
 
                 {/* Globe icon */}
                 <div className="vs-hero-title flex justify-center mb-5">
                   <div className="relative">
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500/10 to-violet-500/10 border border-blue-500/20 flex items-center justify-center">
-                      <Globe className="w-8 h-8 text-blue-500 dark:text-blue-400" />
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-navy-500/10 to-navy-500/10 border border-navy-500/20 flex items-center justify-center">
+                      <Globe className="w-8 h-8 text-navy-500 dark:text-navy-400" />
                     </div>
-                    <div className="absolute inset-0 rounded-full border border-dashed border-blue-400/20 vs-globe-ring" style={{ inset: '-8px' }} />
-                    <Plane className="absolute -top-1 -right-1 w-4 h-4 text-violet-500 dark:text-violet-400 rotate-45" />
+                    <div className="absolute inset-0 rounded-full border border-dashed border-navy-400/20 vs-globe-ring" style={{ inset: '-8px' }} />
+                    <Plane className="absolute -top-1 -right-1 w-4 h-4 text-navy-500 dark:text-navy-400 rotate-45" />
                   </div>
                 </div>
 
-                <div className="vs-hero-subtitle inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 mb-6">
-                  <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-                  <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-widest">
+                <div className="vs-hero-subtitle inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-navy-500/20 bg-navy-500/5 mb-6">
+                  <span className="w-2 h-2 rounded-full bg-navy-400 animate-pulse" />
+                  <span className="text-xs font-semibold text-navy-600 dark:text-navy-400 uppercase tracking-widest">
                     {passportCountry
                       ? `Visa destinations from ${passportCountry}`
                       : "Explore Visas Worldwide"}
@@ -680,10 +680,10 @@ const VisaServices = () => {
                 {!isPassportCheckLoading && filteredCountries.length > 0 && (
                   <div className="vs-hero-stats flex flex-wrap items-center justify-center gap-3 mt-6">
                     <div
-                      className={`vs-stat-card flex items-center gap-2 !p-2 !px-4 cursor-pointer transition-all ${activeFilter === null ? 'ring-2 ring-blue-500/30' : 'opacity-70 hover:opacity-100'}`}
+                      className={`vs-stat-card flex items-center gap-2 !p-2 !px-4 cursor-pointer transition-all ${activeFilter === null ? 'ring-2 ring-navy-500/30' : 'opacity-70 hover:opacity-100'}`}
                       onClick={() => setActiveFilter(null)}
                     >
-                      <Globe className="w-4 h-4 text-blue-500" />
+                      <Globe className="w-4 h-4 text-navy-500" />
                       <span className="text-sm font-bold text-slate-800 dark:text-white">{countries.length}</span>
                       <span className="text-xs text-slate-500">All</span>
                     </div>
@@ -698,20 +698,20 @@ const VisaServices = () => {
                       <span className="text-xs text-slate-500">Visa Free / On Arrival</span>
                     </div>
                     <div
-                      className={`vs-stat-card flex items-center gap-2 !p-2 !px-4 cursor-pointer transition-all ${activeFilter === 'evisa' ? 'ring-2 ring-violet-500/30' : 'opacity-70 hover:opacity-100'}`}
+                      className={`vs-stat-card flex items-center gap-2 !p-2 !px-4 cursor-pointer transition-all ${activeFilter === 'evisa' ? 'ring-2 ring-navy-500/30' : 'opacity-70 hover:opacity-100'}`}
                       onClick={() => setActiveFilter(activeFilter === 'evisa' ? null : 'evisa')}
                     >
-                      <Zap className="w-4 h-4 text-violet-500" />
+                      <Zap className="w-4 h-4 text-navy-500" />
                       <span className="text-sm font-bold text-slate-800 dark:text-white">
                         {countries.filter(c => c.visaRequirement.toLowerCase().includes("e-visa")).length}
                       </span>
                       <span className="text-xs text-slate-500">e-Visa</span>
                     </div>
                     <div
-                      className={`vs-stat-card flex items-center gap-2 !p-2 !px-4 cursor-pointer transition-all ${activeFilter === 'required' ? 'ring-2 ring-blue-500/30' : 'opacity-70 hover:opacity-100'}`}
+                      className={`vs-stat-card flex items-center gap-2 !p-2 !px-4 cursor-pointer transition-all ${activeFilter === 'required' ? 'ring-2 ring-navy-500/30' : 'opacity-70 hover:opacity-100'}`}
                       onClick={() => setActiveFilter(activeFilter === 'required' ? null : 'required')}
                     >
-                      <MapPin className="w-4 h-4 text-blue-500" />
+                      <MapPin className="w-4 h-4 text-navy-500" />
                       <span className="text-sm font-bold text-slate-800 dark:text-white">
                         {countries.filter(c => c.visaRequirement.toLowerCase() === "visa required").length}
                       </span>
@@ -724,7 +724,7 @@ const VisaServices = () => {
               {/* ── Floating Command Bar ── */}
               <div className="vs-hero-search max-w-3xl mx-auto mb-12">
                 <div className="vs-command-bar flex items-center h-14 sm:h-16 px-4 sm:px-6">
-                  <Search className="w-5 h-5 text-blue-500 dark:text-blue-400 flex-shrink-0 vs-search-icon-pulse" />
+                  <Search className="w-5 h-5 text-navy-500 dark:text-navy-400 flex-shrink-0 vs-search-icon-pulse" />
                   <Input
                     placeholder={passportCountry ? `Search destinations from ${passportCountry}…` : "Where to next?"}
                     value={query}
@@ -746,7 +746,7 @@ const VisaServices = () => {
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                       ⌘ Search
                     </span>
-                    <Plane className="w-3.5 h-3.5 text-blue-500 rotate-45" />
+                    <Plane className="w-3.5 h-3.5 text-navy-500 rotate-45" />
                   </div>
                 </div>
               </div>
@@ -769,7 +769,7 @@ const VisaServices = () => {
 
               {isPassportCheckLoading && (
                 <div className="text-center py-16">
-                  <div className="w-12 h-12 mx-auto mb-4 rounded-full border-2 border-blue-500/20 border-t-blue-500 animate-spin" />
+                  <div className="w-12 h-12 mx-auto mb-4 rounded-full border-2 border-navy-500/20 border-t-navy-500 animate-spin" />
                   <p className="text-slate-500 text-sm font-medium">Loading visa destinations…</p>
                 </div>
               )}
@@ -902,8 +902,8 @@ const VisaServices = () => {
                 <div className="flex flex-wrap items-center justify-center gap-4 mt-6">
                   <div className="vs-stat-card">
                     <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-lg bg-blue-500/10">
-                        <Clock className="w-4 h-4 text-blue-500 dark:text-blue-400" />
+                      <div className="p-1.5 rounded-lg bg-navy-500/10">
+                        <Clock className="w-4 h-4 text-navy-500 dark:text-navy-400" />
                       </div>
                       <div className="text-left">
                         <p className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Processing</p>
@@ -926,15 +926,15 @@ const VisaServices = () => {
                     <div className="flex items-center gap-2">
                       <div className={`p-1.5 rounded-lg ${
                         selectedCountry.visaRequirement.toLowerCase().includes("free") ? "bg-green-500/10" :
-                        selectedCountry.visaRequirement.toLowerCase().includes("e-visa") ? "bg-violet-500/10" :
+                        selectedCountry.visaRequirement.toLowerCase().includes("e-visa") ? "bg-navy-500/10" :
                         selectedCountry.visaRequirement.toLowerCase().includes("on arrival") ? "bg-amber-500/10" :
-                        "bg-blue-500/10"
+                        "bg-slate-500/10"
                       }`}>
                         <Shield className={`w-4 h-4 ${
                           selectedCountry.visaRequirement.toLowerCase().includes("free") ? "text-green-500" :
-                          selectedCountry.visaRequirement.toLowerCase().includes("e-visa") ? "text-violet-500" :
+                          selectedCountry.visaRequirement.toLowerCase().includes("e-visa") ? "text-navy-500" :
                           selectedCountry.visaRequirement.toLowerCase().includes("on arrival") ? "text-amber-500" :
-                          "text-blue-500"
+                          "text-slate-500"
                         }`} />
                       </div>
                       <div className="text-left">
@@ -967,7 +967,7 @@ const VisaServices = () => {
                       <div className="vs-detail-glass p-6 sm:p-8">
                         {/* Header */}
                         <div className="flex items-start gap-4 mb-6">
-                          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-500 shadow-lg shadow-blue-500/20">
+                          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-navy-500 to-navy-500 shadow-lg shadow-navy-500/20">
                             <IconComponent className="w-7 h-7 text-white" />
                           </div>
                           <div className="flex-1">

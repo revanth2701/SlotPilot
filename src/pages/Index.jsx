@@ -70,7 +70,7 @@ const Index = () => {
   const [scrollDirection, setScrollDirection] = useState("down");
 
   const countries = [
-    { name: "United States", flag: "🇺🇸", universities: "500+", flagImg: "https://upload.wikimedia.org/wikipedia/en/a/a4/Flag_of_the_United_States.svg", tag: "Most Popular", tagColor: "bg-blue-500", desc: "MIT, Stanford & Ivy League", glowColor: "rgba(59,130,246,0.55)" },
+    { name: "United States", flag: "🇺🇸", universities: "500+", flagImg: "https://upload.wikimedia.org/wikipedia/en/a/a4/Flag_of_the_United_States.svg", tag: "Most Popular", tagColor: "bg-navy-500", desc: "MIT, Stanford & Ivy League", glowColor: "rgba(41,74,136,0.55)" },
     { name: "United Kingdom", flag: "🇬🇧", universities: "200+", flagImg: "https://upload.wikimedia.org/wikipedia/en/a/ae/Flag_of_the_United_Kingdom.svg", tag: "Top Ranked", tagColor: "bg-rose-600", desc: "Oxford, Cambridge & Russell Group", glowColor: "rgba(225,29,72,0.55)" },
     { name: "Canada", flag: "🇨🇦", universities: "300+", flagImg: "https://upload.wikimedia.org/wikipedia/commons/c/cf/Flag_of_Canada.svg", tag: "Study Friendly", tagColor: "bg-red-500", desc: "World-class research universities", glowColor: "rgba(239,68,68,0.55)" },
     { name: "Australia", flag: "🇦🇺", universities: "150+", flagImg: "https://upload.wikimedia.org/wikipedia/commons/b/b9/Flag_of_Australia.svg", tag: "Work & Study", tagColor: "bg-amber-500", desc: "G8 universities & sunny lifestyle", glowColor: "rgba(245,158,11,0.55)" },
@@ -274,9 +274,9 @@ const Index = () => {
 
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/20" />
 
-        <div className="relative max-w-full sm:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-primary-foreground z-10">
+        <div className="relative max-w-full sm:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white z-10">
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-1000">
-            <Badge className="mb-4 text-xs sm:text-sm px-4 py-2 bg-white/20 backdrop-blur-md border-white/30">
+            <Badge className="mb-4 text-xs sm:text-sm px-4 py-2 bg-white/20 text-white backdrop-blur-md border-white/30 hover:bg-white/25">
               <Star className="w-3 h-3 sm:w-4 sm:h-4 mr-2 fill-yellow-400 text-yellow-400" />
               {STUDENTS_PLACED}+ Students Placed in Universities
             </Badge>
@@ -302,7 +302,7 @@ const Index = () => {
         </div>
       </section>
 
-      <section className="py-16 sm:py-20 bg-primary text-white relative overflow-hidden">
+      <section className="sp-band py-16 sm:py-20 bg-[#0a2f63] text-white relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl" />
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-yellow-300 rounded-full blur-3xl" />
@@ -331,7 +331,7 @@ const Index = () => {
       </section>
 
 
-      <section id="study-destinations" className="py-20 bg-gradient-to-br from-secondary to-background relative">
+      <section id="study-destinations" className="py-20 relative bg-background">
         <div className="max-w-full sm:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <Badge className="mb-4 px-4 py-2" variant="outline">
@@ -471,11 +471,11 @@ const Index = () => {
             }}
           >
             <Card
-              className="group h-full flex flex-col shadow-card hover:shadow-2xl transition-all duration-500 text-center border-2 hover:border-blue-500 transform bg-card"
+              className="group h-full flex flex-col shadow-card hover:shadow-2xl transition-all duration-500 text-center border-2 hover:border-navy-500 transform bg-card"
             >
               <CardHeader className="pb-4">
                 <div className="mx-auto mb-4 p-3 bg-primary rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <FeatureIcon className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
+                  <FeatureIcon className="h-6 w-6 sm:h-8 sm:w-8 text-primary-foreground" />
                 </div>
                 <CardTitle className="text-lg font-bold">{feature.title}</CardTitle>
               </CardHeader>
@@ -492,7 +492,7 @@ const Index = () => {
   </div>
 </section>
       {/* Process Timeline Section */}
-      <section className="py-20 bg-gradient-to-br from-secondary to-background">
+      <section className="py-20 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <Badge className="mb-4 px-4 py-2" variant="outline">
@@ -552,7 +552,7 @@ const Index = () => {
             <Card className="shadow-2xl border-2">
               <CardContent className="p-8 sm:p-12">
                 <div className="flex flex-col items-center text-center">
-                  <div className="w-20 h-20 rounded-full bg-primary flex items-center justify-center text-white text-2xl font-bold mb-6">
+                  <div className="w-20 h-20 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-2xl font-bold mb-6">
                     {testimonials[currentTestimonial].image}
                   </div>
 
@@ -579,7 +579,7 @@ const Index = () => {
                 variant="outline"
                 size="icon"
                 onClick={prevTestimonial}
-                className="rounded-full hover:bg-blue-600 hover:text-white transition-colors min-w-[44px] min-h-[44px]"
+                className="rounded-full hover:bg-navy-600 hover:text-white transition-colors min-w-[44px] min-h-[44px]"
               >
                 <ChevronLeft className="w-5 h-5" />
               </Button>
@@ -590,7 +590,7 @@ const Index = () => {
                     key={index}
                     onClick={() => setCurrentTestimonial(index)}
                     className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                      index === currentTestimonial ? 'bg-blue-600 w-8' : 'bg-gray-300'
+                      index === currentTestimonial ? 'bg-navy-600 w-8' : 'bg-gray-300'
                     }`}
                   />
                 ))}
@@ -600,7 +600,7 @@ const Index = () => {
                 variant="outline"
                 size="icon"
                 onClick={nextTestimonial}
-                className="rounded-full hover:bg-blue-600 hover:text-white transition-colors min-w-[44px] min-h-[44px]"
+                className="rounded-full hover:bg-navy-600 hover:text-white transition-colors min-w-[44px] min-h-[44px]"
               >
                 <ChevronRight className="w-5 h-5" />
               </Button>
@@ -611,7 +611,7 @@ const Index = () => {
 
       {/* FAQ Section */}
 
-<section className="py-20 bg-gradient-to-br from-secondary to-background overflow-x-hidden">
+<section className="py-20 overflow-x-hidden bg-background">
   <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
     <div className="text-center mb-16">
       <Badge className="mb-4 px-4 py-2" variant="outline">
@@ -639,7 +639,7 @@ const Index = () => {
             value={`item-${index}`}
             className="border rounded-lg px-6 bg-card shadow-md hover:shadow-lg transition-shadow"
           >
-            <AccordionTrigger className="text-left font-semibold hover:text-blue-600 transition-colors py-4">
+            <AccordionTrigger className="text-left font-semibold hover:text-navy-600 transition-colors py-4">
               {faq.question}
             </AccordionTrigger>
             <AccordionContent className="text-muted-foreground pb-4">
@@ -653,7 +653,7 @@ const Index = () => {
 </section>
 
       {/* CTA Section */}
-<section id="cta" className="py-20 bg-blue-900 text-white relative overflow-hidden">
+<section id="cta" className="py-20 bg-navy-900 text-white relative overflow-hidden">
   {/* 1. The Video Background */}
   <video
     autoPlay
@@ -685,7 +685,7 @@ const Index = () => {
       <Button
         size="lg"
         onClick={goToJourney}
-        className="bg-white text-blue-600 hover:bg-blue-50 text-base sm:text-lg px-8 py-6 rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-110 w-full sm:w-auto"
+        className="bg-white text-navy-600 hover:bg-navy-50 text-base sm:text-lg px-8 py-6 rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-110 w-full sm:w-auto"
       >
         Schedule Free Consultation
         <ArrowRight className="ml-2 w-5 h-5" />
@@ -733,7 +733,7 @@ const ProcessStepItem = ({ step, isEven, StepIcon, scrollDirection, globalScroll
           <Card className="shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
             <CardContent className="p-6">
               <div className="flex items-center gap-3 mb-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                   {step.step}
                 </div>
                 <h3 className="text-xl font-bold">{step.title}</h3>
@@ -744,7 +744,7 @@ const ProcessStepItem = ({ step, isEven, StepIcon, scrollDirection, globalScroll
         </div>
 
         <div className="hidden lg:flex flex-shrink-0 w-16 h-16 rounded-full bg-primary items-center justify-center shadow-lg z-10">
-          <StepIcon className="w-8 h-8 text-white" />
+          <StepIcon className="w-8 h-8 text-primary-foreground" />
         </div>
 
         <div className="flex-1" />
