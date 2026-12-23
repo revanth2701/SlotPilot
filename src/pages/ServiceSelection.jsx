@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { GraduationCap, Plane, Building2, Globe, Users, TrendingUp, Award, Clock, Star, ArrowRight, MapPinIcon, ChevronLeft, ChevronRight, CheckCircle, FileText, Puzzle, Download } from 'lucide-react';
+import { Building2, Globe, Users, TrendingUp, Award, Clock, Star, ArrowRight, MapPinIcon, ChevronLeft, ChevronRight, CheckCircle, FileText } from 'lucide-react';
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
-import { STARTED_YEAR, yearsOfExperience, VISAS_PROCESSED, fmt, EXTENSION_URL } from "@/lib/company";
-import { trackClick, CLICK } from "@/lib/track";
+import ServiceCards from "@/components/site/ServiceCards";
+import { STARTED_YEAR, yearsOfExperience, VISAS_PROCESSED, fmt } from "@/lib/company";
 
 
 // constant Earth — realistic 3D rotating globe component (uses an equirectangular world-map image at /public/images/world-map.jpg)
@@ -276,7 +276,7 @@ const ServiceSelection = () => {
       </section>
 
       {/* Main Content */}
-      <main className="relative z-10 flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main className="relative z-10 flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center mb-12">
           <Badge className="mb-4 px-4 py-2 bg-primary/10 border-primary/20" variant="outline">
             <Building2 className="w-4 h-4 mr-2 text-primary" />
@@ -290,108 +290,8 @@ const ServiceSelection = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8 max-w-7xl mx-auto mb-16">
-          {[
-            {
-              title: "Higher Education",
-              desc: "Get guidance for studying abroad, university applications, and academic programs",
-              icon: <GraduationCap className="w-8 h-8 text-primary-foreground" />,
-              items: ["University Selection", "Document Prep", "Scholarship Guidance", "Application Guidance", "Visa Assistance"],
-              buttonText: "Apply for Higher Education",
-              buttonIcon: <Building2 className="w-5 h-5 mr-2" />,
-              route: "/higher-education"
-            },
-            {
-              title: "Visa Services",
-              desc: "Expert assistance for all types of visa applications worldwide",
-              icon: <Plane className="w-8 h-8 text-primary-foreground" />,
-              items: ["Tourist & Business Visas", "Work & Employment", "Family & Immigration", "Document Review","Visa Assistance"],
-              buttonText: "Apply for Visa",
-              buttonIcon: <Globe className="w-5 h-5 mr-2" />,
-              route: "/visa-start"
-            },
-            {
-              title: "Explore Communities",
-              desc: "Connect with students and professionals, ask questions, and learn from experiences",
-              icon: <Users className="w-8 h-8 text-primary-foreground" />,
-              items: ["Student Networks", "University Groups", "Accommodation", "Tips & Resources","Travel Companion"],
-              buttonText: "Explore Communities",
-              buttonIcon: <Users className="w-5 h-5 mr-2" />,
-              route: "/communities"
-            },
-            {
-              title: "Slot Booking Extension",
-              desc: "Monitor & auto-book visa slots with the SlotPilot Chrome extension",
-              icon: <Puzzle className="w-8 h-8 text-primary-foreground" />,
-              items: ["Monitors visa slots", "Auto-books open slots", "Alerts for new dates", "No extra account needed", "Uses your own sign-in"],
-              buttonText: "Add to Chrome",
-              buttonIcon: <Download className="w-5 h-5 mr-2" />,
-              href: EXTENSION_URL,
-              track: [CLICK.EXTENSION, "home_card"],
-              note: { text: "Extension privacy policy", route: "/privacy-policy" }
-            }
-          ].map((service, index) => (
-            <Card
-              key={index}
-              className="group relative overflow-hidden transition-all duration-500 flex flex-col h-full
-                   bg-slate-100 dark:bg-[#0f1117] 
-                   border-slate-200 dark:border-white/10 
-                   hover:border-primary/50 
-                   hover:-translate-y-3 shadow-xl hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] dark:hover:shadow-[0_0_50px_-12px_rgba(99,102,241,0.5)]"
-            >
-              {/* Glow Overlay - subtle Indigo for both modes */}
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-              <CardHeader className="text-center pb-4 relative z-10">
-                <div className="mx-auto w-20 h-20 bg-primary rounded-2xl flex items-center justify-center mb-6 
-                          shadow-lg group-hover:rotate-3 transition-all duration-500">
-                  {service.icon}
-                </div>
-                <CardTitle className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-                  {service.title}
-                </CardTitle>
-                <CardDescription className="text-slate-600 dark:text-slate-400 font-medium">
-                  {service.desc}
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent className="flex flex-col flex-grow relative z-10">
-                <div className="space-y-3 text-sm flex-grow">
-                  {service.items.map((item, i) => (
-                    <div key={i} className="flex items-start gap-3 text-slate-700 dark:text-slate-300">
-                      <div className="mt-1.5 w-1.5 h-1.5 flex-none bg-primary rounded-full shadow-[0_0_10px_rgba(99,102,241,0.6)]" />
-                      <span>{item}</span>
-                    </div>
-                  ))}
-                  {service.note && (
-                    <button type="button" onClick={() => navigate(service.note.route)}
-                      className="pt-1 text-left text-xs font-medium text-slate-500 underline underline-offset-4 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white">
-                      {service.note.text}
-                    </button>
-                  )}
-                </div>
-
-                <div className="mt-6">
-                  {service.href ? (
-                    <Button asChild className="w-full h-16 whitespace-normal px-4 py-0 leading-tight text-center bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg transform active:scale-95 transition-all [&_svg]:flex-none">
-                      <a href={service.href} target="_blank" rel="noopener noreferrer" onClick={() => service.track && trackClick(...service.track)} aria-label={`${service.buttonText} (opens the Chrome Web Store)`}>
-                        {service.buttonIcon}
-                        {service.buttonText}
-                      </a>
-                    </Button>
-                  ) : (
-                    <Button
-                      onClick={() => navigate(service.route)}
-                      className="w-full h-16 whitespace-normal px-4 py-0 leading-tight text-center bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg transform active:scale-95 transition-all [&_svg]:flex-none"
-                    >
-                      {service.buttonIcon}
-                      {service.buttonText}
-                    </Button>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="mx-auto mb-16 max-w-7xl">
+          <ServiceCards />
         </div>
       </main>
 
