@@ -145,11 +145,11 @@ const CollegesListPage = () => {
 
   return (
     <PageShell>
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-sky-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex flex-col items-center py-8 px-3 relative overflow-hidden transition-colors duration-300">
+    <div className="min-h-screen flex flex-col items-center py-8 px-3 relative overflow-hidden transition-colors duration-300 bg-background sp-glow-top">
       {/* Soft animated background circles */}
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-10 -left-10 w-40 h-40 bg-blue-200 dark:bg-blue-900 rounded-full opacity-40 dark:opacity-20 blur-3xl animate-float-slow" />
-        <div className="absolute bottom-0 right-0 w-56 h-56 bg-sky-300 dark:bg-indigo-900 rounded-full opacity-30 dark:opacity-20 blur-3xl animate-float-slower" />
+        <div className="absolute -top-10 -left-10 w-40 h-40 bg-navy-200 dark:bg-navy-900 rounded-full opacity-40 dark:opacity-20 blur-3xl animate-float-slow" />
+        <div className="absolute bottom-0 right-0 w-56 h-56 bg-navy-300 dark:bg-navy-900 rounded-full opacity-30 dark:opacity-20 blur-3xl animate-float-slower" />
       </div>
 
       <div className="w-full max-w-7xl mb-8">
@@ -159,7 +159,7 @@ const CollegesListPage = () => {
             <h1 className="text-3xl sm:text-4xl font-extrabold text-white mb-2 text-center tracking-tight drop-shadow-lg">
               Explore Colleges in {country}
             </h1>
-            <p className="text-base sm:text-lg text-blue-100 dark:text-slate-300 text-center max-w-xl font-medium drop-shadow">
+            <p className="text-base sm:text-lg text-navy-100 dark:text-slate-300 text-center max-w-xl font-medium drop-shadow">
               Discover top colleges, search by name, city, or state, and find your best fit for higher education in{" "}
               {country}.
             </p>
@@ -174,7 +174,7 @@ const CollegesListPage = () => {
               placeholder="🔍 Search colleges by name, state, or city..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-14 px-6 py-4 text-lg rounded-2xl border border-blue-300 dark:border-slate-700 shadow-md focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 transition-all duration-200 bg-white dark:bg-slate-800 dark:text-white placeholder:text-blue-400 dark:placeholder:text-slate-500 font-semibold"
+              className="w-full h-14 px-6 py-4 text-lg rounded-2xl border border-navy-300 dark:border-slate-700 shadow-md focus:ring-4 focus:ring-navy-300 dark:focus:ring-navy-800 transition-all duration-200 bg-white dark:bg-slate-800 dark:text-white placeholder:text-navy-400 dark:placeholder:text-slate-500 font-semibold"
             />
           </div>
         </div>
@@ -182,7 +182,7 @@ const CollegesListPage = () => {
         {/* College cards */}
         {loading ? (
           <div className="flex flex-col items-center gap-4 py-16">
-            <div className="w-12 h-12 rounded-full border-4 border-blue-200 border-t-blue-500 animate-spin" />
+            <div className="w-12 h-12 rounded-full border-4 border-navy-200 border-t-navy-500 animate-spin" />
             <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">Loading colleges…</p>
           </div>
         ) : filteredColleges.length === 0 ? (
@@ -204,7 +204,7 @@ const CollegesListPage = () => {
               return (
                 <div
                   key={idx}
-                  className="group relative flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-md hover:shadow-2xl hover:-translate-y-2 transition-all duration-400 cursor-default"
+                  className="group relative flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-card border border-slate-100 dark:border-slate-800 shadow-md hover:shadow-2xl hover:-translate-y-2 transition-all duration-400 cursor-default"
                   style={{ animationDelay: `${idx * 40}ms` }}
                 >
                   {/* ── Image area ── */}
@@ -214,7 +214,7 @@ const CollegesListPage = () => {
                       className="absolute inset-0 w-full h-full object-contain bg-white dark:bg-slate-800 transition-transform duration-600 group-hover:scale-105"
                     />
                     {/* bottom fade */}
-                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white dark:from-slate-900 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 h-16 bg-background" />
 
                     {/* country chip — top right */}
                     <div className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/60 dark:border-slate-700/60 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
@@ -263,7 +263,7 @@ const CollegesListPage = () => {
                             },
                           })
                         }
-                        className="flex items-center justify-center gap-1.5 flex-1 h-9 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-[11px] font-black uppercase tracking-wider shadow-md shadow-blue-500/20 transition-all duration-300 group-hover:shadow-blue-500/40 px-3"
+                        className="flex items-center justify-center gap-1.5 flex-1 h-9 rounded-xl text-primary-foreground text-[11px] font-black uppercase tracking-wider shadow-md shadow-primary/20 transition-all duration-300 group-hover:shadow-navy-500/40 px-3 bg-primary hover:bg-primary/90"
                       >
                         Apply
                         <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform duration-300" />

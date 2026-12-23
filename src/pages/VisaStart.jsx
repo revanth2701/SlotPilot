@@ -146,7 +146,7 @@ const VisaStart = () => {
 
   return (
     <PageShell footer={false}>
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gradient-to-br from-slate-50 via-sky-50 to-white dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-4 py-12 relative overflow-hidden transition-colors duration-500">
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12 relative overflow-hidden transition-colors duration-500 bg-background sp-glow-top">
       {/* ── Inline Styles ─────────────────────────────────────────────── */}
       <style>{`
         @keyframes vs-fadeUp {
@@ -187,12 +187,12 @@ const VisaStart = () => {
         }
         .vs-bg-orb.one {
           left: -140px; top: -180px;
-          background: radial-gradient(circle at 30% 30%, rgba(56,189,248,0.65), rgba(99,102,241,0.18), transparent 60%);
+          background: radial-gradient(circle at 30% 30%, rgba(110,149,210,0.65), rgba(41,74,136,0.18), transparent 60%);
           animation: vs-float 7.2s ease-in-out infinite;
         }
         .vs-bg-orb.two {
           right: -180px; bottom: -200px;
-          background: radial-gradient(circle at 30% 30%, rgba(34,197,94,0.22), rgba(56,189,248,0.38), transparent 62%);
+          background: radial-gradient(circle at 30% 30%, rgba(34,197,94,0.22), rgba(110,149,210,0.38), transparent 62%);
           animation: vs-float2 8.4s ease-in-out infinite;
         }
         .vs-ellipsis::after {
@@ -201,8 +201,8 @@ const VisaStart = () => {
         }
         .vs-spinner {
           width: 64px; height: 64px; border-radius: 9999px;
-          border: 6px solid rgba(56,189,248,0.22);
-          border-top-color: rgba(56,189,248,1);
+          border: 6px solid rgba(110,149,210,0.22);
+          border-top-color: rgba(110,149,210,1);
           animation: spin 900ms linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
@@ -222,7 +222,7 @@ const VisaStart = () => {
           inset: 0;
           border-radius: inherit;
           padding: 2px;
-          background: linear-gradient(135deg, rgba(56,189,248,0.5), rgba(99,102,241,0.4), rgba(34,197,94,0.3));
+          background: linear-gradient(135deg, rgba(110,149,210,0.5), rgba(41,74,136,0.4), rgba(34,197,94,0.3));
           -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
           -webkit-mask-composite: xor;
           mask-composite: exclude;
@@ -284,7 +284,7 @@ const VisaStart = () => {
             <path
               d="M15,0 L-10,-8 L-5,0 L-10,8 Z"
               fill="currentColor"
-              className="text-sky-500 dark:text-sky-400"
+              className="text-navy-500 dark:text-navy-400"
             />
           </motion.g>
         </svg>
@@ -319,11 +319,11 @@ const VisaStart = () => {
                 {/* Pulsing globe */}
                 <div className="relative">
                   <div
-                    className="absolute inset-0 rounded-full bg-sky-400/20 dark:bg-sky-500/15"
+                    className="absolute inset-0 rounded-full bg-navy-400/20 dark:bg-navy-500/15"
                     style={{ animation: "vs-pulse-ring 2s ease-in-out infinite" }}
                   />
-                  <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-sky-100 to-indigo-100 dark:from-sky-900/60 dark:to-indigo-900/40 flex items-center justify-center shadow-lg">
-                    <Globe2 className="w-10 h-10 text-sky-600 dark:text-sky-400 animate-pulse" />
+                  <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-navy-100 to-navy-100 dark:from-navy-900/60 dark:to-navy-900/40 flex items-center justify-center shadow-lg">
+                    <Globe2 className="w-10 h-10 text-navy-600 dark:text-navy-400 animate-pulse" />
                   </div>
                 </div>
                 <div className="text-center space-y-2">
@@ -339,7 +339,7 @@ const VisaStart = () => {
                 <div
                   className="w-48 h-2 rounded-full"
                   style={{
-                    background: "linear-gradient(90deg, transparent, rgba(56,189,248,0.4), transparent)",
+                    background: "linear-gradient(90deg, transparent, rgba(110,149,210,0.4), transparent)",
                     backgroundSize: "200% 100%",
                     animation: "vs-shimmer 1.5s linear infinite",
                   }}
@@ -352,13 +352,13 @@ const VisaStart = () => {
           {phase === PHASE.INTENT && (
             <motion.div key="intent" {...fadeSlide}>
               <CardHeader className="text-center pb-2 pt-8">
-                <div className="mx-auto mb-3 inline-flex items-center gap-2 px-3 py-1 rounded-full border border-sky-100 dark:border-sky-900/50 text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/30 transition-colors duration-500">
+                <div className="mx-auto mb-3 inline-flex items-center gap-2 px-3 py-1 rounded-full border border-navy-100 dark:border-navy-900/50 text-navy-700 dark:text-navy-400 bg-navy-50 dark:bg-navy-950/30 transition-colors duration-500">
                   <MapPin className="w-4 h-4" />
                   <span className="text-xs font-medium">Location detected</span>
                 </div>
                 <CardTitle className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
                   We see you're in{" "}
-                  <span className="bg-gradient-to-r from-sky-600 to-indigo-600 dark:from-sky-400 dark:to-indigo-400 bg-clip-text text-transparent">
+                  <span className="text-primary dark:text-white">
                     {geo.country}
                   </span>{" "}
                   {COUNTRY_EMOJI[geo.country] || "🌍"}
@@ -381,7 +381,7 @@ const VisaStart = () => {
                       className="intent-card bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"
                       onClick={() => goToVisaServices(geo.country, "self")}
                     >
-                      <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-500 flex items-center justify-center mb-4 shadow-lg shadow-sky-500/20">
+                      <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-navy-500 to-navy-500 flex items-center justify-center mb-4 shadow-lg shadow-navy-500/20">
                         <User className="w-8 h-8 text-white" />
                       </div>
                       <h3 className="text-lg font-bold text-slate-900 dark:text-slate-50 mb-1">
@@ -391,7 +391,7 @@ const VisaStart = () => {
                         Show visas from{" "}
                         <strong className="text-slate-700 dark:text-slate-200">{geo.country}</strong>
                       </p>
-                      <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-sky-600 dark:text-sky-400">
+                      <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-navy-600 dark:text-navy-400">
                         Continue <ArrowRight className="w-4 h-4" />
                       </div>
                     </div>
@@ -459,7 +459,7 @@ const VisaStart = () => {
                     placeholder="Search countries…"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 h-12 text-base rounded-xl bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-sky-200"
+                    className="pl-10 h-12 text-base rounded-xl bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-navy-200"
                   />
                   {searchQuery && (
                     <button
@@ -482,7 +482,7 @@ const VisaStart = () => {
                     {filteredCountries.map((c) => (
                       <motion.div key={c} variants={cardPop}>
                         <div
-                          className="country-pick-card flex items-center gap-2 bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 hover:border-sky-300 dark:hover:border-sky-600"
+                          className="country-pick-card flex items-center gap-2 bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 hover:border-navy-300 dark:hover:border-navy-600"
                           onClick={() => goToVisaServices(c, "proxy")}
                         >
                           <span className="text-xl leading-none">

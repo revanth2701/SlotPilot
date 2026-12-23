@@ -341,16 +341,16 @@ const APPT = {
   biometrics: {
     title: "Biometrics (VAC)", short: "fingerprints and photo at the Visa Application Centre",
     Icon: Fingerprint,
-    chip: "border-violet-200 bg-violet-50 text-violet-900 dark:border-violet-400/30 dark:bg-violet-400/10 dark:text-violet-100",
-    head: "bg-violet-600 text-white dark:bg-violet-500/80",
-    box: "border-violet-200 dark:border-violet-400/30",
+    chip: "border-amber-300 bg-amber-50 text-amber-900 dark:border-gold/35 dark:bg-gold/10 dark:text-amber-100",
+    head: "bg-amber-700 text-white dark:bg-gold dark:text-gold-foreground",
+    box: "border-amber-300 dark:border-gold/35",
   },
   interview: {
     title: "Interview", short: "visa interview at the US Embassy or Consulate",
     Icon: Landmark,
-    chip: "border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-100",
-    head: "bg-sky-700 text-white dark:bg-sky-600/80",
-    box: "border-sky-200 dark:border-sky-400/30",
+    chip: "border-navy-200 bg-navy-50 text-navy-900 dark:border-navy-400/35 dark:bg-navy-400/10 dark:text-navy-100",
+    head: "bg-navy-900 text-white dark:bg-navy-600",
+    box: "border-navy-200 dark:border-navy-400/35",
   },
 };
 

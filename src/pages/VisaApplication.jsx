@@ -200,7 +200,7 @@ const VisaApplication = () => {
   // show success screen after successful submit
   if (submissionSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 to-secondary/10 p-6">
+      <div className="min-h-screen flex items-center justify-center p-6 bg-background sp-glow-top">
         <div className="relative max-w-lg w-full bg-white rounded-2xl shadow-2xl overflow-hidden">
           <div className="py-8 px-6 text-center">
             <div className="mx-auto mb-4 h-20 w-20 rounded-full bg-gradient-to-br from-green-100 to-green-50 flex items-center justify-center shadow-inner animate-pulse">
@@ -249,7 +249,7 @@ const VisaApplication = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-secondary/10 to-accent/10 relative">
+    <div className="min-h-screen relative bg-background sp-glow-top">
       {/* Loading overlay */}
       {isSubmitting && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30">
@@ -488,9 +488,9 @@ const VisaApplication = () => {
 
               {/* Submission */}
               <div className="pt-6 border-t">
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                  <h4 className="font-semibold text-blue-900 mb-2">Next Steps:</h4>
-                  <ul className="text-sm text-blue-800 space-y-1">
+                <div className="bg-navy-50 border border-navy-200 rounded-lg p-4 mb-6">
+                  <h4 className="font-semibold text-navy-900 mb-2">Next Steps:</h4>
+                  <ul className="text-sm text-navy-800 space-y-1">
                     <li>• Our visa consultant will review your application within 24 hours</li>
                     <li>• You'll receive an email with document requirements and next steps</li>
                     <li>• Schedule a consultation call to discuss your application in detail</li>

@@ -319,9 +319,9 @@ const AdminDashboard = () => {
   const statCards = [
     { label: "Pending Review", value: visaExperiencesData.filter(e => !e.verified).length, color: "text-amber-600 dark:text-amber-400", icon: <AlertTriangle size={16} />, tab: "hq" },
     { label: "Verified", value: visaExperiencesData.filter(e => e.verified).length, color: "text-emerald-600 dark:text-emerald-400", icon: <CheckCircle size={16} />, tab: "hq" },
-    { label: "Total Experiences", value: visaExperiencesData.length, color: "text-blue-600 dark:text-blue-400", icon: <MessageSquare size={16} />, tab: "hq" },
-    { label: "Accommodation Tasks", value: tasks.length, color: "text-violet-600 dark:text-violet-400", icon: <Home size={16} />, tab: "hq" },
-    { label: "Students", value: studentsData.length, color: "text-cyan-600 dark:text-cyan-400", icon: <GraduationCap size={16} />, tab: "recruitment" },
+    { label: "Total Experiences", value: visaExperiencesData.length, color: "text-navy-600 dark:text-navy-400", icon: <MessageSquare size={16} />, tab: "hq" },
+    { label: "Accommodation Tasks", value: tasks.length, color: "text-navy-600 dark:text-navy-400", icon: <Home size={16} />, tab: "hq" },
+    { label: "Students", value: studentsData.length, color: "text-navy-600 dark:text-navy-400", icon: <GraduationCap size={16} />, tab: "recruitment" },
     { label: "Visa Apps", value: visaData.length, color: "text-rose-600 dark:text-rose-400", icon: <Briefcase size={16} />, tab: "visas" },
     { label: "Enquiries", value: enquiriesData.length, color: "text-amber-600 dark:text-amber-400", icon: <Mail size={16} />, tab: "enquiries" },
   ];
@@ -336,20 +336,20 @@ const AdminDashboard = () => {
         .ad-root table th { color: var(--ad-th) !important; }
         .ad-root .force-light-text { color: white !important; }
         /* Light by default; dark when <html> has the "dark" class (device setting or the switch). */
-        .ad-shell { --ad-page: linear-gradient(135deg,#f5f3ff 0%,#eef2ff 35%,#e0f2fe 70%,#f8fafc 100%); --ad-glass: rgba(255,255,255,0.72);
+        .ad-shell { --ad-page: linear-gradient(160deg,#f7f9fc 0%,#eef3fa 45%,#f8fafc 100%); --ad-accent: linear-gradient(135deg,#0a2f63 0%,#294a88 100%); --ad-glass: rgba(255,255,255,0.72);
           --ad-glass-2: rgba(255,255,255,0.85); --ad-thead: rgba(248,250,252,0.96); --ad-muted: #64748b;
-          --ad-logo-1: linear-gradient(135deg,#0f172a 0%,#312e81 55%,#1e3a8a 100%); --ad-orbs: 0.35; --ad-badge: #4338ca; --ad-th: #64748b; }
-        .dark .ad-shell { --ad-page: linear-gradient(135deg,#06001a 0%,#130038 30%,#0d1b4b 65%,#040e28 100%); --ad-glass: rgba(255,255,255,0.05);
-          --ad-glass-2: rgba(255,255,255,0.07); --ad-thead: rgba(10,5,35,0.92); --ad-muted: rgba(148,163,184,0.5);
-          --ad-logo-1: linear-gradient(135deg,#ffffff 0%,#c7d2fe 40%,#93c5fd 100%); --ad-orbs: 1; --ad-badge: #a5b4fc; --ad-th: rgba(148,163,184,0.8); }
+          --ad-logo-1: linear-gradient(135deg,#0f172a 0%,#0a2f63 55%,#0a2f63 100%); --ad-orbs: 0.35; --ad-badge: #294a88; --ad-th: #64748b; }
+        .dark .ad-shell { --ad-page: radial-gradient(70% 50% at 50% 0%,rgba(41,74,136,0.30),transparent 70%), linear-gradient(160deg,#050b18 0%,#08122a 50%,#050b18 100%); --ad-accent: linear-gradient(135deg,#294a88 0%,#335ca6 100%); --ad-glass: rgba(255,255,255,0.05);
+          --ad-glass-2: rgba(255,255,255,0.07); --ad-thead: rgba(8,14,30,0.94); --ad-muted: rgba(148,163,184,0.5);
+          --ad-logo-1: linear-gradient(135deg,#ffffff 0%,#c6d6ee 40%,#9db9e2 100%); --ad-orbs: 1; --ad-badge: #9db9e2; --ad-th: rgba(148,163,184,0.8); }
         .ad-shell .ad-orbs { opacity: var(--ad-orbs); }
         .ad-shell .ad-glass-card { box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
       `}</style>
       <div className="ad-orbs fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
-        <div className="absolute -top-56 -left-56 w-[750px] h-[750px] rounded-full" style={{background:'radial-gradient(circle,rgba(139,92,246,0.38) 0%,transparent 65%)',animation:'ad-float 18s ease-in-out infinite'}} />
-        <div className="absolute top-1/3 -right-56 w-[600px] h-[600px] rounded-full" style={{background:'radial-gradient(circle,rgba(37,99,235,0.30) 0%,transparent 65%)',animation:'ad-float 22s ease-in-out infinite',animationDelay:'-8s'}} />
-        <div className="absolute -bottom-56 left-1/3 w-[550px] h-[550px] rounded-full" style={{background:'radial-gradient(circle,rgba(8,145,178,0.24) 0%,transparent 65%)',animation:'ad-float 26s ease-in-out infinite',animationDelay:'-14s'}} />
-        <div className="absolute top-2/3 left-1/5 w-[350px] h-[350px] rounded-full" style={{background:'radial-gradient(circle,rgba(236,72,153,0.16) 0%,transparent 65%)',animation:'ad-float 20s ease-in-out infinite',animationDelay:'-5s'}} />
+        <div className="absolute -top-56 -left-56 w-[750px] h-[750px] rounded-full" style={{background:'radial-gradient(circle,rgba(74,118,193,0.38) 0%,transparent 65%)',animation:'ad-float 18s ease-in-out infinite'}} />
+        <div className="absolute top-1/3 -right-56 w-[600px] h-[600px] rounded-full" style={{background:'radial-gradient(circle,rgba(51,92,166,0.30) 0%,transparent 65%)',animation:'ad-float 22s ease-in-out infinite',animationDelay:'-8s'}} />
+        <div className="absolute -bottom-56 left-1/3 w-[550px] h-[550px] rounded-full" style={{background:'radial-gradient(circle,rgba(240,165,10,0.10) 0%,transparent 65%)',animation:'ad-float 26s ease-in-out infinite',animationDelay:'-14s'}} />
+        <div className="absolute top-2/3 left-1/5 w-[350px] h-[350px] rounded-full" style={{background:'radial-gradient(circle,rgba(74,118,193,0.16) 0%,transparent 65%)',animation:'ad-float 20s ease-in-out infinite',animationDelay:'-5s'}} />
       </div>
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-12 ad-root">
@@ -359,8 +359,8 @@ const AdminDashboard = () => {
             <div>
               <div className="flex items-center gap-0 select-none">
                 <span className="font-black tracking-tight" style={{fontSize:'clamp(1.4rem,4vw,2.1rem)',background:'var(--ad-logo-1)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',letterSpacing:'-0.03em'}}>Slot</span>
-                <span className="font-black tracking-tight" style={{fontSize:'clamp(1.4rem,4vw,2.1rem)',background:'linear-gradient(135deg,#67e8f9 0%,#38bdf8 50%,#818cf8 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',letterSpacing:'-0.03em'}}>Pilot</span>
-                <span className="ml-2 self-center px-2 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-widest border" style={{background:'rgba(99,102,241,0.2)',borderColor:'rgba(99,102,241,0.35)',color:'var(--ad-badge)'}}>Admin</span>
+                <span className="font-black tracking-tight" style={{fontSize:'clamp(1.4rem,4vw,2.1rem)',background:'linear-gradient(135deg,#f7c948 0%,#f0a50a 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',letterSpacing:'-0.03em'}}>Pilot</span>
+                <span className="ml-2 self-center px-2 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-widest border" style={{background:'rgba(74,118,193,0.2)',borderColor:'rgba(74,118,193,0.35)',color:'var(--ad-badge)'}}>Admin</span>
               </div>
               <p className="text-[10px] font-bold uppercase tracking-widest mt-0.5" style={{color:'var(--ad-muted)'}}>Management Console</p>
             </div>
@@ -415,8 +415,8 @@ const AdminDashboard = () => {
               {activeTab === tab.id && (
                 <motion.div
                   layoutId="hqTab"
-                  className="absolute inset-0 rounded-xl sm:rounded-[1.5rem] shadow-[0_0_24px_rgba(99,102,241,0.45)]"
-                  style={{background:'linear-gradient(135deg,#4f46e5 0%,#2563eb 55%,#0891b2 100%)'}}
+                  className="absolute inset-0 rounded-xl sm:rounded-[1.5rem] shadow-[0_0_24px_rgba(74,118,193,0.45)]"
+                  style={{background:'var(--ad-accent)'}}
                   transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                 />
               )}
@@ -561,10 +561,10 @@ const HqCommandTab = ({
           <button key={sub.id} onClick={()=>setHqView(sub.id)}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all min-h-[44px] border ${
               hqView===sub.id
-                ?"text-white border-indigo-500/60 shadow-lg shadow-indigo-500/25"
+                ?"text-white border-navy-500/60 shadow-lg shadow-navy-500/25"
                 :"text-slate-600 dark:text-slate-400 border-slate-900/10 dark:border-white/10 hover:bg-slate-900/5 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white"
             }`}
-            style={hqView===sub.id?{background:'linear-gradient(135deg,#4f46e5,#2563eb)'}:{background:'var(--ad-glass)'}}>
+            style={hqView===sub.id?{background:'var(--ad-accent)'}:{background:'var(--ad-glass)'}}>
             {sub.icon}{sub.label}
           </button>
         ))}
@@ -575,7 +575,7 @@ const HqCommandTab = ({
         <div className="space-y-3 sm:space-y-4">
           {visaExperiencesLoading ? (
             <div className="flex items-center justify-center py-16 sm:py-20">
-              <Loader2 className="animate-spin text-blue-500" size={32} />
+              <Loader2 className="animate-spin text-navy-500" size={32} />
             </div>
           ) : visaExperiencesData.filter(e => !e.verified).length === 0 ? (
             <div className="text-center py-16 sm:py-20">
@@ -623,8 +623,8 @@ const HqCommandTab = ({
                     whileTap={{ scale: 0.92 }}
                     disabled={verifyingExp === exp.id}
                     onClick={() => handleVerifyVisaExperience(exp.id)}
-                    className="flex-shrink-0 px-5 sm:px-6 py-2.5 sm:py-3 text-white rounded-xl sm:rounded-2xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/25 transition-all disabled:opacity-50 min-h-[44px] min-w-[44px] w-full sm:w-auto"
-                    style={{background:'linear-gradient(135deg,#4f46e5,#2563eb)'}}
+                    className="flex-shrink-0 px-5 sm:px-6 py-2.5 sm:py-3 text-white rounded-xl sm:rounded-2xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-navy-500/25 transition-all disabled:opacity-50 min-h-[44px] min-w-[44px] w-full sm:w-auto"
+                    style={{background:'var(--ad-accent)'}}
                   >
                     {verifyingExp === exp.id ? (
                       <Loader2 size={16} className="animate-spin" />
@@ -645,11 +645,11 @@ const HqCommandTab = ({
         <div className="space-y-3 sm:space-y-4">
           {tasksLoading ? (
             <div className="flex items-center justify-center py-16 sm:py-20">
-              <Loader2 className="animate-spin text-blue-500" size={32} />
+              <Loader2 className="animate-spin text-navy-500" size={32} />
             </div>
           ) : tasks.length === 0 ? (
             <div className="text-center py-16 sm:py-20">
-              <Home size={48} className="mx-auto text-blue-500/20 mb-4" />
+              <Home size={48} className="mx-auto text-navy-500/20 mb-4" />
               <p className="text-slate-500 font-semibold">No stays tasks yet</p>
             </div>
           ) : (
@@ -680,7 +680,7 @@ const HqCommandTab = ({
                             ? "bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-500/20"
                             : task.processStatus === "re-opened"
                             ? "bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border-red-200 dark:border-red-500/20"
-                            : "bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/20"
+                            : "bg-navy-50 dark:bg-navy-500/10 text-navy-600 dark:text-navy-400 border-navy-200 dark:border-navy-500/20"
                         }`}>
                           {task.processStatus || task.status || "pending"}
                         </span>
@@ -698,7 +698,7 @@ const HqCommandTab = ({
 
                       <div className="space-y-1.5 sm:space-y-2">
                         <div className="flex items-center gap-2 text-xs sm:text-sm">
-                          <User size={14} className="text-blue-500 dark:text-blue-400 flex-shrink-0" />
+                          <User size={14} className="text-navy-500 dark:text-navy-400 flex-shrink-0" />
                           <span className="text-slate-600 dark:text-slate-400">
                             Contact Name: <span className="text-slate-900 dark:text-white font-semibold">{task.userName||"Not provided"}</span>
                           </span>
@@ -717,19 +717,19 @@ const HqCommandTab = ({
                         </div>
                         <div className="h-px bg-slate-100 dark:bg-white/[0.04] my-1" />
                         <div className="flex items-center gap-2 text-xs sm:text-sm">
-                          <User size={14} className="text-blue-500 dark:text-blue-400 flex-shrink-0" />
+                          <User size={14} className="text-navy-500 dark:text-navy-400 flex-shrink-0" />
                           <span className="text-slate-600 dark:text-slate-400">
                             Requested by: <span className="text-slate-900 dark:text-white font-semibold">{task.requestedBy||"Anonymous"}</span>
                           </span>
                         </div>
                         <div className="flex items-center gap-2 text-xs sm:text-sm">
-                          <Home size={14} className="text-violet-500 dark:text-violet-400 flex-shrink-0" />
+                          <Home size={14} className="text-navy-500 dark:text-navy-400 flex-shrink-0" />
                           <span className="text-slate-600 dark:text-slate-400">
                             Landlord: <span className="text-slate-900 dark:text-white font-semibold">{task.landlordContact||"Contact in post"}</span>
                           </span>
                         </div>
                         <div className="flex items-center gap-2 text-xs sm:text-sm">
-                          <MessageSquare size={14} className="text-violet-500 dark:text-violet-400 flex-shrink-0" />
+                          <MessageSquare size={14} className="text-navy-500 dark:text-navy-400 flex-shrink-0" />
                           <span className="text-slate-600 dark:text-slate-400">
                             Request: <span className="text-slate-900 dark:text-white font-semibold">{task.userRequest||"Secure the room"}</span>
                           </span>
@@ -837,12 +837,12 @@ const RecruitmentTab = ({
 
     {/* Summary + Export */}
     <div className="flex flex-wrap items-center gap-3 mb-6">
-      <span className="px-3 py-1.5 border border-slate-900/10 dark:border-white/10 rounded-xl text-sm font-bold text-cyan-700 dark:text-cyan-300 backdrop-blur-sm" style={{background:'var(--ad-glass)'}}>Total: {studentsData.length}</span>
+      <span className="px-3 py-1.5 border border-slate-900/10 dark:border-white/10 rounded-xl text-sm font-bold text-navy-700 dark:text-navy-300 backdrop-blur-sm" style={{background:'var(--ad-glass)'}}>Total: {studentsData.length}</span>
       <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
         onClick={exportStudentsAsCSV}
         disabled={studentsLoading || studentsData.length === 0}
-        className="ml-auto px-4 py-2 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-indigo-500/20 transition-all disabled:opacity-50 min-h-[40px]"
-        style={{background:'linear-gradient(135deg,#4f46e5,#2563eb)'}}>
+        className="ml-auto px-4 py-2 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-navy-500/20 transition-all disabled:opacity-50 min-h-[40px]"
+        style={{background:'var(--ad-accent)'}}>
         <Download size={14} />
         Export CSV
       </motion.button>
@@ -852,7 +852,7 @@ const RecruitmentTab = ({
     <div className="bg-white/70 dark:bg-white/[0.03] backdrop-blur-sm border border-slate-200 dark:border-white/[0.08] rounded-xl sm:rounded-2xl overflow-hidden shadow-sm dark:shadow-none">
       {studentsLoading ? (
         <div className="flex items-center justify-center py-16 sm:py-20">
-          <Loader2 className="animate-spin text-blue-500" size={32} />
+          <Loader2 className="animate-spin text-navy-500" size={32} />
         </div>
       ) : !isMobile ? (
         <div className="overflow-auto">
@@ -882,7 +882,7 @@ const RecruitmentTab = ({
                   {activeCols.map(c => (
                     <td key={c.key} className="px-4 py-3 align-top text-sm text-slate-600 dark:text-slate-300 break-words max-w-[200px]">
                       {c.key === "Expiry Date" ? (
-                        <span className="px-2 py-0.5 bg-blue-500/10 text-blue-400 rounded-full text-[10px] font-bold border border-blue-500/20">
+                        <span className="px-2 py-0.5 bg-navy-500/10 text-navy-400 rounded-full text-[10px] font-bold border border-navy-500/20">
                           {student[c.key] || "—"}
                         </span>
                       ) : c.key === "Email" ? (
@@ -898,8 +898,8 @@ const RecruitmentTab = ({
                     <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.92 }}
                       onClick={() => downloadStudentDocuments(student)}
                       disabled={docLoading && selectedStudent?.Email === student.Email}
-                      className="px-3 py-1.5 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-indigo-500/20 transition-all disabled:opacity-50 min-h-[36px]"
-                      style={{background:'linear-gradient(135deg,#4f46e5,#2563eb)'}}>
+                      className="px-3 py-1.5 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-navy-500/20 transition-all disabled:opacity-50 min-h-[36px]"
+                      style={{background:'var(--ad-accent)'}}>
                       <Download size={12} />
                       {docLoading && selectedStudent?.Email === student.Email ? "..." : "Docs"}
                     </motion.button>
@@ -929,7 +929,7 @@ const RecruitmentTab = ({
               <button onClick={() => downloadStudentDocuments(student)}
                 disabled={docLoading && selectedStudent?.Email === student.Email}
                 className="w-full px-3 py-2 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 min-h-[40px] disabled:opacity-50"
-                style={{background:'linear-gradient(135deg,#4f46e5,#2563eb)'}}>
+                style={{background:'var(--ad-accent)'}}>
                 <Download size={12} />
                 {docLoading && selectedStudent?.Email === student.Email ? "Downloading..." : "Download Docs"}
               </button>
@@ -977,7 +977,7 @@ const VisasTab = ({
 
     {/* Summary chips + Export */}
     <div className="flex flex-wrap items-center gap-3 mb-6">
-      <span className="px-3 py-1.5 border border-slate-900/10 dark:border-white/10 rounded-xl text-sm font-bold text-blue-700 dark:text-blue-300 backdrop-blur-sm" style={{background:'var(--ad-glass)'}}>Total: {visaData.length}</span>
+      <span className="px-3 py-1.5 border border-slate-900/10 dark:border-white/10 rounded-xl text-sm font-bold text-navy-700 dark:text-navy-300 backdrop-blur-sm" style={{background:'var(--ad-glass)'}}>Total: {visaData.length}</span>
       <span className="px-3 py-1.5 border border-slate-900/10 dark:border-white/10 rounded-xl text-sm font-bold text-emerald-300 backdrop-blur-sm" style={{background:'var(--ad-glass)'}}>
         Countries: {Array.from(new Set(visaData.map(r => String(r["Country"] || r.country || "").trim()).filter(Boolean))).length || 0}
       </span>
@@ -986,8 +986,8 @@ const VisasTab = ({
         whileTap={{ scale: 0.97 }}
         onClick={exportVisasAsCSV}
         disabled={visaLoading || visaData.length === 0}
-        className="ml-auto px-4 py-2 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-indigo-500/20 transition-all disabled:opacity-50 min-h-[40px]"
-        style={{background:'linear-gradient(135deg,#4f46e5,#2563eb)'}}
+        className="ml-auto px-4 py-2 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-navy-500/20 transition-all disabled:opacity-50 min-h-[40px]"
+        style={{background:'var(--ad-accent)'}}
       >
         <Download size={14} />
         Export CSV
@@ -998,7 +998,7 @@ const VisasTab = ({
     <div className="bg-white/70 dark:bg-white/[0.03] backdrop-blur-sm border border-slate-200 dark:border-white/[0.08] rounded-xl sm:rounded-2xl overflow-hidden shadow-sm dark:shadow-none">
       {visaLoading ? (
         <div className="flex items-center justify-center py-16 sm:py-20">
-          <Loader2 className="animate-spin text-blue-500" size={32} />
+          <Loader2 className="animate-spin text-navy-500" size={32} />
         </div>
       ) : !isMobile ? (
         <div className="overflow-auto">
@@ -1057,7 +1057,7 @@ const VisasTab = ({
                       {formatCell(row["Full Name"] || row["name"] || row["ApplicantName"] || row["Email"] || "Applicant")}
                     </div>
                   </div>
-                  <span className="text-[10px] px-2 py-0.5 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-full font-bold border border-blue-200 dark:border-blue-500/20 ml-2">
+                  <span className="text-[10px] px-2 py-0.5 bg-navy-50 dark:bg-navy-500/10 text-navy-600 dark:text-navy-400 rounded-full font-bold border border-navy-200 dark:border-navy-500/20 ml-2">
                     {formatCell(row["Country"] || row["country"] || "")}
                   </span>
                 </div>
@@ -1156,8 +1156,8 @@ const Ds160Tab = ({ refreshKey }) => {
   const noticeCls = { ok: "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200", warn: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200", err: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300" };
   const seg = (id, label, n) => (
     <button type="button" onClick={() => setView(id)} aria-pressed={view === id}
-      className={`flex-1 sm:flex-none px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold min-h-[40px] transition-all ${view === id ? "text-white shadow-lg shadow-indigo-500/25" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"}`}
-      style={view === id ? { background: "linear-gradient(135deg,#4f46e5 0%,#2563eb 55%,#0891b2 100%)" } : undefined}>
+      className={`flex-1 sm:flex-none px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold min-h-[40px] transition-all ${view === id ? "text-white shadow-lg shadow-navy-500/25" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"}`}
+      style={view === id ? { background: "var(--ad-accent)" } : undefined}>
       {label} <span className={`ml-1 px-1.5 py-0.5 rounded-md text-[11px] ${view === id ? "bg-white/20" : "bg-slate-900/[0.06] dark:bg-white/10"}`}>{n}</span>
     </button>
   );
@@ -1242,8 +1242,8 @@ const Ds160Tab = ({ refreshKey }) => {
                     </div>
                   ) : (
                     <button type="button" onClick={() => fill(r)} disabled={busy !== null}
-                      className="sm:flex-none w-full sm:w-auto px-4 py-2.5 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20 transition-all disabled:opacity-60 min-h-[42px]"
-                      style={{ background: "linear-gradient(135deg,#4f46e5 0%,#2563eb 100%)" }}>
+                      className="sm:flex-none w-full sm:w-auto px-4 py-2.5 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-navy-500/20 transition-all disabled:opacity-60 min-h-[42px]"
+                      style={{ background: "linear-gradient(135deg,#335ca6 0%,#335ca6 100%)" }}>
                       {busy === r.s_no ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />}
                       {busy === r.s_no ? "Opening…" : "Fill now"}
                     </button>
@@ -1299,8 +1299,8 @@ const EnquiriesTab = ({
         whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
         onClick={exportEnquiriesAsCSV}
         disabled={enquiriesLoading || enquiriesData.length === 0}
-        className="ml-auto px-4 py-2 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-indigo-500/20 transition-all disabled:opacity-50 min-h-[40px]"
-        style={{background:'linear-gradient(135deg,#4f46e5,#2563eb)'}}
+        className="ml-auto px-4 py-2 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-navy-500/20 transition-all disabled:opacity-50 min-h-[40px]"
+        style={{background:'var(--ad-accent)'}}
       >
         <Download size={14} />
         Export CSV
@@ -1311,7 +1311,7 @@ const EnquiriesTab = ({
     <div className="bg-white/70 dark:bg-white/[0.03] backdrop-blur-sm border border-slate-200 dark:border-white/[0.08] rounded-xl sm:rounded-2xl overflow-hidden shadow-sm dark:shadow-none">
       {enquiriesLoading ? (
         <div className="flex items-center justify-center py-16 sm:py-20">
-          <Loader2 className="animate-spin text-blue-500" size={32} />
+          <Loader2 className="animate-spin text-navy-500" size={32} />
         </div>
       ) : !isMobile ? (
         <div className="overflow-auto">
