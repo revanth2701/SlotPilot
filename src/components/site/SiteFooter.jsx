@@ -9,7 +9,7 @@ import { trackClick, CLICK } from "@/lib/track";
 export default function SiteFooter() {
   const link = "inline-flex min-h-[40px] items-center text-white/75 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded";
   return (
-    <footer className="bg-[#0a2f63] text-white">
+    <footer className="bg-[#0a2f63] text-white dark:border-t dark:border-border dark:bg-[hsl(222_50%_4%)]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="md:col-span-2">

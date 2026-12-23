@@ -1,14 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Building2, Globe, Users, TrendingUp, Award, Clock, Star, ArrowRight, MapPinIcon, ChevronLeft, ChevronRight, CheckCircle, FileText } from 'lucide-react';
+import { Globe, Users, TrendingUp, Award, Clock, Star, ArrowRight, MapPinIcon, ChevronLeft, ChevronRight, CheckCircle, FileText, Quote } from 'lucide-react';
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import ServiceCards from "@/components/site/ServiceCards";
-import { STARTED_YEAR, yearsOfExperience, VISAS_PROCESSED, fmt } from "@/lib/company";
+import { STARTED_YEAR, yearsOfExperience, VISAS_PROCESSED, fmt, CONTACT_EMAIL } from "@/lib/company";
 
 
 // constant Earth — realistic 3D rotating globe component (uses an equirectangular world-map image at /public/images/world-map.jpg)
@@ -113,6 +111,15 @@ const CountUp = ({ end, duration = 2000, suffix = "" }) => {
 
   return <span ref={countRef}>{count.toLocaleString("en-IN")}{suffix}</span>;
 };
+
+// Section title used across the home page: small gold label, heading, one line of text.
+const SectionHeading = ({ eyebrow, title, text }) => (
+  <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
+    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">{eyebrow}</p>
+    <h2 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">{title}</h2>
+    {text && <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">{text}</p>}
+  </div>
+);
 
 const ServiceSelection = () => {
   const navigate = useNavigate();
@@ -251,7 +258,7 @@ const ServiceSelection = () => {
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
           <div className="max-w-2xl text-white">
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium backdrop-blur">
-              <CheckCircle className="h-4 w-4 text-amber-300" aria-hidden="true" />
+              <CheckCircle className="h-4 w-4 text-gold" aria-hidden="true" />
               {fmt(VISAS_PROCESSED)}+ visas processed since {STARTED_YEAR}
             </p>
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
@@ -261,7 +268,7 @@ const ServiceSelection = () => {
               From choosing a university to filling your DS-160, SlotPilot&apos;s consultants guide you through every step.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button size="lg" onClick={() => navigate('/visa-start')} className="h-12 bg-amber-400 px-6 text-base font-semibold text-[#0a2f63] hover:bg-amber-300">
+              <Button size="lg" onClick={() => navigate('/visa-start')} className="h-12 rounded-lg bg-gold px-6 text-base font-semibold text-gold-foreground shadow-glow hover:bg-gold/90">
                 Get visa help <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
               </Button>
               <Button size="lg" variant="outline" onClick={() => navigate('/higher-education')} className="h-12 border-white/40 bg-transparent px-6 text-base font-semibold text-white hover:bg-white hover:text-[#0a2f63]">
@@ -275,273 +282,128 @@ const ServiceSelection = () => {
         </div>
       </section>
 
-      {/* Main Content */}
-      <main className="relative z-10 flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="text-center mb-12">
-          <Badge className="mb-4 px-4 py-2 bg-primary/10 border-primary/20" variant="outline">
-            <Building2 className="w-4 h-4 mr-2 text-primary" />
-            Our Services
-          </Badge>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4 text-primary dark:text-white">
-            Select Your Service
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Expert consultants ready to guide you through every step of your journey
-          </p>
-        </div>
-
-        <div className="mx-auto mb-16 max-w-7xl">
+      {/* Services */}
+      <main className="relative z-10 flex-1 bg-background">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+          <SectionHeading eyebrow="Our services" title="How we can help"
+            text="Experienced consultants guide you through every step, from your first question to your visa appointment." />
           <ServiceCards />
         </div>
       </main>
 
-      {/* Statistics Section */}
-      <section className="py-16 sm:py-20 bg-gradient-primary text-primary-foreground relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-96 h-96 bg-background rounded-full blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-muted rounded-full blur-3xl" />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold mb-4">Our Track Record</h2>
-            <p className="text-lg opacity-90 max-w-2xl mx-auto">
-              Numbers that speak for our commitment to excellence
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-            {statistics.map((stat, index) => {
+      {/* Track record */}
+      <section aria-labelledby="track-record" className="border-y border-white/10 bg-[#0a2f63] text-white dark:bg-card dark:text-foreground dark:border-border">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+          <h2 id="track-record" className="sr-only">Our track record</h2>
+          <dl className="grid grid-cols-2 gap-y-10 lg:grid-cols-4 lg:divide-x lg:divide-white/15 dark:lg:divide-border">
+            {statistics.map((stat) => {
               const StatIcon = stat.icon;
               return (
-                <div key={index} className="text-center transform hover:scale-110 transition-all duration-300">
-                  <div className="mb-3 flex justify-center">
-                    <div className="p-3 bg-white/20 backdrop-blur-sm rounded-full">
-                      <StatIcon className="w-6 h-6 sm:w-8 sm:h-8" />
-                    </div>
-                  </div>
-                  <div className="text-3xl sm:text-5xl font-bold mb-2">
+                <div key={stat.label} className="flex flex-col items-center text-center lg:px-6">
+                  <StatIcon className="mb-3 h-6 w-6 text-gold" strokeWidth={1.75} aria-hidden="true" />
+                  <dd className="text-3xl font-bold tabular-nums tracking-tight sm:text-4xl">
                     <CountUp end={stat.value} suffix={stat.suffix} />
-                  </div>
-                  <div className="text-sm sm:text-base opacity-90">{stat.label}</div>
+                  </dd>
+                  <dt className="mt-1 text-sm text-white/70 dark:text-muted-foreground">{stat.label}</dt>
                 </div>
               );
             })}
-          </div>
+          </dl>
         </div>
       </section>
 
-      {/* Benefits Section */}
-
-      <section className="py-20 bg-gradient-to-br from-primary/10 to-background overflow-hidden">
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-          <div className="text-center mb-16">
-
-            <Badge className="mb-4 px-4 py-2" variant="outline">
-
-              <CheckCircle className="w-4 h-4 mr-2" />
-
-              Why Choose Us
-
-            </Badge>
-
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4 text-primary dark:text-white">
-
-              Our Advantages
-
-            </h2>
-
-            <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto">
-
-              Experience the difference with our comprehensive service approach
-
-            </p>
-
-          </div>
-
-
-
-          <div ref={benefitsRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-
+      {/* Why choose us */}
+      <section className="bg-muted/50 dark:bg-background">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+          <SectionHeading eyebrow="Why SlotPilot" title="Our advantages"
+            text="A complete, careful approach to every application." />
+          <div ref={benefitsRef} className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {benefits.map((benefit, index) => {
-
               const BenefitIcon = benefit.icon;
-
               return (
-
                 <div
-
-                  key={index}
-
-                  style={{
-
-                    // This creates the staggered "one-by-one" slide effect
-
-                    transitionDelay: `${index * 150}ms`
-
-                  }}
-
-                  className={`h-full transform transition-all duration-700 ease-out ${benefitsVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'}`}
-
+                  key={benefit.title}
+                  style={{ transitionDelay: `${index * 80}ms` }}
+                  className={`rounded-2xl border bg-card p-6 shadow-card transition-all duration-500 ease-out motion-reduce:transition-none ${benefitsVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100"}`}
                 >
-
-                  <Card
-
-                    className="group h-full flex flex-col shadow-card hover:shadow-2xl transition-all duration-500 text-center border-2 hover:border-primary transform hover:-translate-y-2 bg-card"
-
-                  >
-
-                    <CardHeader className="pb-4">
-
-                      <div className="mx-auto mb-4 p-3 bg-gradient-primary rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-
-                        <BenefitIcon className="h-6 w-6 sm:h-8 sm:w-8 text-primary-foreground" />
-
-                      </div>
-
-                      <CardTitle className="text-lg font-bold">{benefit.title}</CardTitle>
-
-                    </CardHeader>
-
-                    <CardContent className="flex-grow">
-
-                      {/* flex-grow ensures the third card stretches to match the tallest card */}
-
-                      <CardDescription className="text-sm">
-
-                        {benefit.description}
-
-                      </CardDescription>
-
-                    </CardContent>
-
-                  </Card>
-
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/[0.07] text-primary ring-1 ring-inset ring-primary/15 dark:bg-primary/10">
+                    <BenefitIcon className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                  <h3 className="text-base font-semibold text-foreground">{benefit.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{benefit.description}</p>
                 </div>
-
               );
-
             })}
-
           </div>
-
         </div>
-
       </section>
 
-
-
-      {/* Testimonials Section */}
-
-      <section className="py-20 bg-background">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <Badge className="mb-4 px-4 py-2" variant="outline">
-              <Star className="w-4 h-4 mr-2 fill-primary text-primary" />
-              Client Success Stories
-            </Badge>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4 text-primary dark:text-white">
-              What Our Clients Say
-            </h2>
-            <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto">
-              Real experiences from clients who achieved their goals with SlotPilot
-            </p>
-          </div>
-
-          <div className="relative">
-            <Card className="shadow-2xl border-2">
-              <CardContent className="p-8 sm:p-12">
-                <div className="flex flex-col items-center text-center">
-                  <div className="w-20 h-20 rounded-full bg-gradient-primary flex items-center justify-center text-primary-foreground text-2xl font-bold mb-6">
-                    {testimonials[currentTestimonial].image}
-                  </div>
-
-                  <div className="flex gap-1 mb-6">
-                    {[...Array(testimonials[currentTestimonial].rating)].map((_, i) => (
-                      <Star key={i} className="w-5 h-5 fill-primary text-primary" />
-                    ))}
-                  </div>
-
-                  <p className="text-lg sm:text-xl text-muted-foreground mb-6 italic leading-relaxed max-w-2xl">
-                    "{testimonials[currentTestimonial].text}"
-                  </p>
-
-                  <div>
-                    <h4 className="text-xl font-bold">{testimonials[currentTestimonial].name}</h4>
-                    <p className="text-muted-foreground">{testimonials[currentTestimonial].service}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <div className="flex justify-center gap-4 mt-8">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={prevTestimonial}
-                className="rounded-full hover:bg-primary hover:text-primary-foreground transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center p-0"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </Button>
-
-              <div className="flex items-center gap-2">
-                {testimonials.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setCurrentTestimonial(index)}
-                    aria-label={`Go to slide ${index + 1}`}
-                    className="min-w-[44px] min-h-[44px] flex items-center justify-center"
-                  >
-                    <span
-                      className={`w-2 h-2 rounded-full transition-all duration-300 ${index === currentTestimonial ? 'bg-primary w-8' : 'bg-muted-foreground/30'
-                        }`}
-                    />
-                  </button>
-                ))}
-              </div>
-
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={nextTestimonial}
-                className="rounded-full hover:bg-primary hover:text-primary-foreground transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center p-0"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </Button>
+      {/* Testimonials */}
+      <section className="bg-background">
+        <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+          <SectionHeading eyebrow="Client stories" title="What our clients say"
+            text="Experiences from clients who reached their goals with SlotPilot." />
+          <figure className="relative rounded-2xl border bg-card px-6 py-10 text-center shadow-card sm:px-12 sm:py-12" aria-live="polite">
+            <Quote className="mx-auto h-8 w-8 text-gold" strokeWidth={1.5} aria-hidden="true" />
+            <div className="mt-4 flex justify-center gap-0.5" aria-label={`${testimonials[currentTestimonial].rating} out of 5 stars`}>
+              {[...Array(testimonials[currentTestimonial].rating)].map((_, i) => (
+                <Star key={i} className="h-4 w-4 fill-gold text-gold" aria-hidden="true" />
+              ))}
             </div>
+            <blockquote className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-foreground sm:text-xl">
+              “{testimonials[currentTestimonial].text}”
+            </blockquote>
+            <figcaption className="mt-8 flex items-center justify-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground" aria-hidden="true">
+                {testimonials[currentTestimonial].image}
+              </span>
+              <span className="text-left">
+                <span className="block font-semibold text-foreground">{testimonials[currentTestimonial].name}</span>
+                <span className="block text-sm text-muted-foreground">{testimonials[currentTestimonial].service}</span>
+              </span>
+            </figcaption>
+          </figure>
+
+          <div className="mt-6 flex items-center justify-center gap-2">
+            <Button variant="outline" size="icon" onClick={prevTestimonial} aria-label="Previous story" className="h-11 w-11 rounded-full">
+              <ChevronLeft className="h-5 w-5" />
+            </Button>
+            <div className="flex items-center">
+              {testimonials.map((t, index) => (
+                <button key={t.name} onClick={() => setCurrentTestimonial(index)} aria-label={`Show story ${index + 1}`} aria-current={index === currentTestimonial}
+                  className="flex h-11 w-7 items-center justify-center">
+                  <span className={`h-1.5 rounded-full transition-all duration-300 ${index === currentTestimonial ? "w-6 bg-primary" : "w-1.5 bg-muted-foreground/30"}`} />
+                </button>
+              ))}
+            </div>
+            <Button variant="outline" size="icon" onClick={nextTestimonial} aria-label="Next story" className="h-11 w-11 rounded-full">
+              <ChevronRight className="h-5 w-5" />
+            </Button>
           </div>
         </div>
       </section>
-      {/* FAQ Section */}
-      <section className="py-20 bg-gradient-to-br from-primary/10 to-background">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <Badge className="mb-4 px-4 py-2" variant="outline">
-              <CheckCircle className="w-4 h-4 mr-2" />
-              Got Questions?
-            </Badge>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4 text-primary dark:text-white">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto">
-              Find answers to common questions about our services
-            </p>
-          </div>
 
-          <Accordion type="single" collapsible className="space-y-4">
+      {/* FAQ */}
+      <section className="border-t bg-muted/50 dark:bg-background">
+        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+          <SectionHeading eyebrow="Questions" title="Frequently asked questions"
+            text="Answers to common questions about our services." />
+          <Accordion type="single" collapsible className="space-y-3">
             {faqs.map((faq, index) => (
-              <AccordionItem key={index} value={`item-${index}`} className="border rounded-lg px-6 bg-card shadow-md hover:shadow-lg transition-shadow">
-                <AccordionTrigger className="text-left font-semibold hover:text-primary transition-colors py-4">
+              <AccordionItem key={faq.question} value={`item-${index}`} className="rounded-xl border bg-card px-5 shadow-sm">
+                <AccordionTrigger className="py-4 text-left text-[15px] font-semibold hover:no-underline">
                   {faq.question}
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground pb-4">
+                <AccordionContent className="pb-4 text-sm leading-relaxed text-muted-foreground">
                   {faq.answer}
                 </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            Still have a question?{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-primary underline-offset-4 hover:underline">Email our team</a>
+          </p>
         </div>
       </section>
 
