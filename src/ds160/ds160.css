@@ -90,6 +90,11 @@ html.dark .ds160 {
 .ds160 .ds-help-link svg { flex: none; margin-top: 1px; color: var(--primary); }
 .ds160 .ds-help-link:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--line)); }
 .ds160 .ds-print-btn { margin-left: auto; align-self: flex-start; }
+.ds160 .ds-review-tools { display: flex; gap: 8px; flex: none; justify-content: flex-end; }
+@media (max-width: 640px) {
+  .ds160 .ds-sec:has(.ds-review-tools) { display: grid; grid-template-columns: auto 1fr; }
+  .ds160 .ds-review-tools { grid-column: 1 / -1; margin-left: 0; justify-content: flex-start; }
+}
 .ds160 .ds-print-head { display: none; }
 .ds160 .ds-consent { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); font-size: 14px; line-height: 1.5; cursor: pointer; }
 .ds160 .ds-consent.on { border-color: color-mix(in srgb, var(--primary) 45%, var(--line)); background: var(--primary-soft); }

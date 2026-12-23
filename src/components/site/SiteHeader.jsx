@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import Logo from "./Logo";
 import useTheme from "@/hooks/useTheme";
 import { CONTACT_EMAIL } from "@/lib/company";
+import { trackClick, CLICK } from "@/lib/track";
 
 export const NAV = [
   { to: "/higher-education", label: "Study Abroad" },
@@ -58,7 +59,7 @@ export default function SiteHeader() {
           <Button type="button" variant="ghost" onClick={studentLogin} className="hidden h-10 hover:bg-muted hover:text-foreground sm:inline-flex">
             <LogIn className="mr-1.5 h-4 w-4" />Student Login
           </Button>
-          <Button type="button" onClick={() => navigate("/ds-160")} className="hidden h-10 sm:inline-flex">
+          <Button type="button" onClick={() => { trackClick(CLICK.DS160, "header"); navigate("/ds-160"); }} className="hidden h-10 sm:inline-flex">
             <FileText className="mr-1.5 h-4 w-4" />Fill DS-160
           </Button>
           <Button type="button" variant="ghost" size="icon" className="h-10 w-10 hover:bg-muted hover:text-foreground xl:hidden" onClick={() => setOpen((o) => !o)}
@@ -76,7 +77,7 @@ export default function SiteHeader() {
             <a href={`mailto:${CONTACT_EMAIL}`} className={linkCls({ isActive: false })}>Contact</a>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:hidden">
               <Button type="button" variant="outline" onClick={studentLogin}><LogIn className="mr-1.5 h-4 w-4" />Student Login</Button>
-              <Button type="button" onClick={() => navigate("/ds-160")}><FileText className="mr-1.5 h-4 w-4" />Fill DS-160</Button>
+              <Button type="button" onClick={() => { trackClick(CLICK.DS160, "header_menu"); navigate("/ds-160"); }}><FileText className="mr-1.5 h-4 w-4" />Fill DS-160</Button>
             </div>
           </nav>
         </div>

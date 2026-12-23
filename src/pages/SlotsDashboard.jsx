@@ -3,6 +3,7 @@ import { MapPin, CalendarDays, AlertCircle, Info, ChevronDown, ArrowUp, Zap, Fin
 import PageShell from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { WHATSAPP_CHANNEL_URL } from "@/lib/company";
+import { trackClick, CLICK } from "@/lib/track";
 import { REFRESH_EVERY_MS, REFRESH_ON_RETURN_MS, OFFICIAL_BOOKING_URL } from "@/slots/config";
 import { fetchSlots, SlotsNotConnected, buildTree, earliestByCity, NOT_SET, fmtDay, fmtSeen, ago } from "@/slots/data";
 
@@ -181,7 +182,7 @@ export default function SlotsDashboard() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline"><a href={OFFICIAL_BOOKING_URL} target="_blank" rel="noopener noreferrer">Book on the official site</a></Button>
-            <Button asChild className="bg-[#1fa855] text-white hover:bg-[#178a45]"><a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" onClick={markJoined}>Join WhatsApp channel</a></Button>
+            <Button asChild className="bg-[#1fa855] text-white hover:bg-[#178a45]"><a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" onClick={() => joined("slots_bottom")}>Join WhatsApp channel</a></Button>
           </div>
         </div>
       </main>
@@ -201,6 +202,11 @@ const WA_AGAIN_MS = 2 * 60 * 1000;
 const WA_MAX_PER_VISIT = 2;
 const store = (kind) => { try { return window[kind]; } catch { return null; } };
 const hasJoined = () => store("localStorage")?.getItem(WA_JOINED_KEY) === "1";
+// A click on any "Join WhatsApp channel" link: remember it (no more popups) and count it.
+function joined(place) {
+  markJoined();
+  trackClick(CLICK.WHATSAPP, place);
+}
 function markJoined() {
   try { store("localStorage")?.setItem(WA_JOINED_KEY, "1"); } catch { /* ignore */ }
   window.dispatchEvent(new Event("slotpilot-wa-joined"));
@@ -267,7 +273,7 @@ function WhatsAppPopup() {
           New visa interview dates reach the channel the moment our alerts find them. It's free.
         </p>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-          <a ref={joinRef} href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" onClick={markJoined}
+          <a ref={joinRef} href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" onClick={() => joined("slots_popup")}
             className="inline-flex h-11 items-center justify-center rounded-lg bg-[#1fa855] sm:flex-1 px-4 text-sm font-semibold text-white hover:bg-[#178a45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
             <Zap className="mr-1.5 h-4 w-4" fill="currentColor" strokeWidth={1.5} aria-hidden="true" />Join WhatsApp channel
           </a>
@@ -293,7 +299,7 @@ function WhatsAppBadge() {
         .sp-wa-ring { animation: sp-wa-ring 2.5s ease-out 1.2s infinite; }
         @media (prefers-reduced-motion: reduce) { .sp-wa, .sp-wa-ring { animation: none; } .sp-wa-ring { display: none; } }
       `}</style>
-      <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" onClick={markJoined}
+      <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" onClick={() => joined("slots_badge")}
         aria-label="Join SlotPilot's WhatsApp channel" title="Join our WhatsApp channel"
         className="sp-wa relative inline-grid h-11 w-11 flex-none place-items-center rounded-full bg-[#1fa855] text-white shadow-md transition-colors hover:bg-[#178a45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:h-12 sm:w-12">
         <span className="sp-wa-ring absolute inset-0 rounded-full bg-[#1fa855]" aria-hidden="true" />

@@ -8,6 +8,7 @@ import { GraduationCap, Plane, Building2, Globe, Users, TrendingUp, Award, Clock
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import { STARTED_YEAR, yearsOfExperience, VISAS_PROCESSED, fmt, EXTENSION_URL } from "@/lib/company";
+import { trackClick, CLICK } from "@/lib/track";
 
 
 // constant Earth — realistic 3D rotating globe component (uses an equirectangular world-map image at /public/images/world-map.jpg)
@@ -326,6 +327,7 @@ const ServiceSelection = () => {
               buttonText: "Add to Chrome",
               buttonIcon: <Download className="w-5 h-5 mr-2" />,
               href: EXTENSION_URL,
+              track: [CLICK.EXTENSION, "home_card"],
               note: { text: "Extension privacy policy", route: "/privacy-policy" }
             }
           ].map((service, index) => (
@@ -372,7 +374,7 @@ const ServiceSelection = () => {
                 <div className="mt-6">
                   {service.href ? (
                     <Button asChild className="w-full h-16 whitespace-normal px-4 py-0 leading-tight text-center bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg transform active:scale-95 transition-all [&_svg]:flex-none">
-                      <a href={service.href} target="_blank" rel="noopener noreferrer" aria-label={`${service.buttonText} (opens the Chrome Web Store)`}>
+                      <a href={service.href} target="_blank" rel="noopener noreferrer" onClick={() => service.track && trackClick(...service.track)} aria-label={`${service.buttonText} (opens the Chrome Web Store)`}>
                         {service.buttonIcon}
                         {service.buttonText}
                       </a>

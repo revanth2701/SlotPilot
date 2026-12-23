@@ -48,19 +48,16 @@
       base-uri 'self';
       form-action 'self';
     " />
-    <!-- Theme persistence: apply saved theme BEFORE React renders to prevent flash -->
+    <!-- Theme: follow the device's light/dark setting unless the visitor chose one with the
+         header switch ("theme-choice"). Runs before React renders to prevent a flash.
+         The old "theme" key was saved automatically and is ignored (see src/hooks/useTheme.js). -->
     <script>
       (function() {
         try {
-          var theme = localStorage.getItem('theme');
-          if (theme === 'dark') {
-            document.documentElement.classList.add('dark');
-          } else if (!theme) {
-            // No saved preference — respect system preference
-            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-              document.documentElement.classList.add('dark');
-            }
-          }
+          var choice = localStorage.getItem('theme-choice');
+          var dark = choice === 'dark' || (choice !== 'light' &&
+            !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+          if (dark) document.documentElement.classList.add('dark');
         } catch(e) {}
       })();
     </script>
