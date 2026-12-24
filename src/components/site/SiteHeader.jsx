@@ -12,6 +12,7 @@ export const NAV = [
   { to: "/visa-start", label: "Visa Services" },
   { to: "/colleges", label: "Colleges" },
   { to: "/communities", label: "Communities" },
+  { to: "/extension", label: "Extension" },
 ];
 
 // The green "live" dot on the Recent Slots Availability button.
