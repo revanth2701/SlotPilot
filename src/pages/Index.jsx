@@ -13,6 +13,7 @@ import heroImage from "@/assets/hero-education.jpg";
 import { motion, useInView } from "framer-motion";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
+import ExtensionSection from "@/components/ExtensionSection";
 import { STARTED_YEAR, yearsOfExperience, STUDENTS_PLACED } from "@/lib/company";
 
 // Counts up once when it scrolls into view. Defined outside the page so it does not
@@ -695,6 +696,7 @@ const Index = () => {
 </section>
 
       {/* Footer */}
+      <ExtensionSection />
       <SiteFooter />
     </div>
   );
