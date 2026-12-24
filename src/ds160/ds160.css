@@ -198,6 +198,12 @@ html.dark .ds160 {
 .ds160 .ds-notice.error { background: var(--err-soft); border: 1px solid color-mix(in srgb, var(--err) 35%, transparent); color: var(--err); }
 .ds160 .ds-notice .ds-link { color: var(--primary); font-weight: 600; }
 .ds160 .ds-notice-x { position: absolute; right: 10px; top: 8px; background: none; border: 0; font-size: 20px; line-height: 1; color: var(--muted); }
+.ds160 .ds-disclaimer { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; padding: 14px 16px; border: 1.5px solid #e5b84b; border-left-width: 5px; border-radius: 10px; background: #fff8d8; color: #5a4610; box-shadow: 0 4px 14px rgba(158, 124, 24, .08); }
+.ds160 .ds-disclaimer > svg { flex: none; margin-top: 1px; color: #a77800; }
+.ds160 .ds-disclaimer p { margin: 0; font-size: 14px; line-height: 1.5; }
+.ds160 .ds-disclaimer strong { font-weight: 800; }
+html.dark .ds160 .ds-disclaimer { background: #3a3217; border-color: #b78b2c; color: #f8e7a9; }
+html.dark .ds160 .ds-disclaimer > svg { color: #ecc95b; }
 
 /* ---------- buttons + action bar ---------- */
 .ds160 .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 12px; font-weight: 700; border: 1.5px solid transparent; transition: transform .15s, box-shadow .15s, background .15s, opacity .15s; white-space: nowrap; }
@@ -212,7 +218,6 @@ html.dark .ds160 {
   background: linear-gradient(to top, var(--bg) 70%, transparent); }
 .ds160 .ds-actions .ds-later { margin-right: auto; }
 .ds160 .ds-actions .primary { min-width: 150px; }
-.ds160 .ds-foot { margin: 8px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
 
 /* ---------- review ---------- */
 .ds160 .ds-review { border: 1px solid var(--line); border-radius: 16px; margin-top: 12px; overflow: hidden; background: var(--card); }
@@ -299,8 +304,8 @@ html.dark .ds160 {
 @media print {
   @page { margin: 14mm 12mm; }
   .ds160 { background: #fff; color: #000; font-size: 11pt; }
-  .ds160 .ds-top, .ds160 .ds-steps, .ds160 .ds-actions, .ds160 .ds-mobile-steps, .ds160 .ds-notice, .ds160 .ds-done-actions,
-  .ds160 .ds-print-btn, .ds160 .ds-consent, .ds160 .ds-foot, .ds160 .ds-edit, .ds160 .ds-sec-icon, .ds160 .ds-modal { display: none !important; }
+  .ds160 .ds-top, .ds160 .ds-steps, .ds160 .ds-actions, .ds160 .ds-mobile-steps, .ds160 .ds-notice, .ds160 .ds-disclaimer, .ds160 .ds-done-actions,
+  .ds160 .ds-print-btn, .ds160 .ds-consent, .ds160 .ds-edit, .ds160 .ds-sec-icon, .ds160 .ds-modal { display: none !important; }
   .ds160 .ds-layout { display: block; padding: 0; max-width: none; }
   .ds160 .ds-card { border: 0; box-shadow: none; padding: 0; }
   .ds160 .ds-sec { display: none; }

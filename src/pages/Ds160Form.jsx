@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   User, Globe, Plane, Users, Landmark, Home, BookOpen, Contact, HeartHandshake, Heart, ScrollText,
   Briefcase, GraduationCap, Languages, ClipboardCheck, Bookmark, Check, Lock, ArrowLeft, ArrowRight, FileText,
-  Mail, Printer, Download,
+  Mail, Printer, Download, AlertTriangle,
 } from "lucide-react";
 import { MONTHS, visibleSections } from "@/ds160/schema";
 import { validateSection, validateAll, reviewRows, cleanAnswers, shown, optionsOf, isEmpty } from "@/ds160/logic";
@@ -470,6 +470,11 @@ export default function Ds160Form() {
             <span className="ds-mobile-count">{onReview ? "Last step" : `Step ${step + 1} of ${total}`} ▾</span>
           </button>
 
+          <aside className="ds-disclaimer" role="note" aria-label="Important DS-160 notice">
+            <Ico as={AlertTriangle} size={20} />
+            <p><strong>Important:</strong> SlotPilot helps you prepare your DS-160. This page is not the U.S. Department of State website and doesn&apos;t submit anything to the U.S. government.</p>
+          </aside>
+
           {notice && (
             <div className={cls("ds-notice", notice.kind)} role="status">
               <span>{notice.text}</span>
@@ -580,9 +585,6 @@ export default function Ds160Form() {
             )}
           </div>
 
-          <p className="ds-foot">
-            SlotPilot helps you prepare your DS-160. This page is not the U.S. Department of State website and doesn't submit anything to the U.S. government.
-          </p>
         </main>
       </div>
 
